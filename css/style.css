@@ -1,10 +1,8 @@
-body {
-    font-family: Arial, sans-serif;
-    background-color: #f4f6f9;
-    color: #222;
-}
 
-/* Mise en forme générale */
+/* ==========================================
+   1. MISE EN FORME GÉNÉRALE
+========================================== */
+
 * {
     box-sizing: border-box;
 }
@@ -12,21 +10,34 @@ body {
 body {
     margin: 0;
     padding: 30px;
+    font-family: Arial, sans-serif;
+    background-color: #f4f6f9;
+    color: #222;
 }
 
-/* En-tête */
+/* ==========================================
+   2. EN-TÊTE
+========================================== */
+
 header {
     text-align: center;
     margin-bottom: 30px;
 }
 
-/* Contenu principal */
+/* ==========================================
+   3. CONTENU PRINCIPAL
+========================================== */
+
 main {
     max-width: 600px;
     margin: 0 auto;
 }
 
-/* Section du formulaire */
+/* ==========================================
+   4. SECTIONS
+========================================== */
+
+/* Style commun aux deux sections */
 section {
     background-color: white;
     padding: 25px;
@@ -34,20 +45,28 @@ section {
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
 }
 
-/* Titre du formulaire */
+/* Ajouter un espace entre les deux sections */
+section + section {
+    margin-top: 25px;
+}
+
+/* Titres des sections */
 h2 {
     margin-top: 0;
     margin-bottom: 25px;
 }
 
-/* Formulaire */
+/* ==========================================
+   5. FORMULAIRE
+========================================== */
+
 form {
     display: flex;
     flex-direction: column;
     gap: 10px;
 }
 
-/* Étiquettes */
+/* Étiquettes des champs */
 label {
     font-weight: bold;
     margin-top: 8px;
@@ -79,7 +98,11 @@ select:focus {
     border-color: #2563eb;
 }
 
-/* Bouton de création */
+/* ==========================================
+   6. BOUTONS
+========================================== */
+
+/* Style général des boutons */
 button {
     margin-top: 15px;
     padding: 13px;
@@ -93,7 +116,20 @@ button {
     transition: background-color 0.3s;
 }
 
-/* Survol du bouton */
+/* Survol du bouton de création */
 button:hover {
     background-color: #1d4ed8;
+}
+
+/* ==========================================
+   7. BOUTON DE SUPPRESSION
+========================================== */
+
+.delete-button {
+    background-color: #dc2626;
+}
+
+/* Survol du bouton de suppression */
+.delete-button:hover {
+    background-color: #b91c1c;
 }
