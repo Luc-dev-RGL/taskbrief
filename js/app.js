@@ -120,6 +120,30 @@ if (title === "" || responsible === "" || deadline === "") {
 
 
     // ==========================================
+    // 7. CRÉATION DU BOUTON DE SUPPRESSION
+    // ==========================================
+
+    // Créer un bouton HTML.
+    const deleteButton = document.createElement("button");
+
+    // Définir le type et le texte du bouton.
+    deleteButton.type = "button";
+    deleteButton.textContent = "Supprimer";
+
+    // Ajouter une classe CSS pour pouvoir le personnaliser.
+    deleteButton.classList.add("delete-button");
+
+    // Écouter le clic sur le bouton.
+    deleteButton.addEventListener("click", function() {
+        // Supprimer uniquement la carte associée à ce bouton.
+        taskCard.remove();
+    });
+
+    // Ajouter le bouton à la carte.
+    taskCard.appendChild(deleteButton);
+
+
+    // ==========================================
     // 7. AFFICHAGE DE LA CARTE
     // ==========================================
 
