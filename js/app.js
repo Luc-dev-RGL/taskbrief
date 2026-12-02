@@ -126,4 +126,11 @@ if (title === "" || responsible === "" || deadline === "") {
     // Ajout de la carte dans le conteneur des tâches.
     tasksContainer.appendChild(taskCard);
 
+    // ==========================================
+    // 8. RÉINITIALISATION DU FORMULAIRE
+    // ==========================================
+
+    // Vide les champs après la création réussie de la tâche.
+    taskForm.reset();
+
 });
