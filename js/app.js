@@ -15,6 +15,8 @@ const tasksContainer = document.getElementById("tasks-container");
 
 taskForm.addEventListener("submit", function(event) {
 
+    
+
     // Empêche le rechargement automatique de la page.
     event.preventDefault();
 
@@ -23,13 +25,28 @@ taskForm.addEventListener("submit", function(event) {
     // 3. RÉCUPÉRATION DES INFORMATIONS
     // ==========================================
 
-    const title = document.getElementById("title").value;
+    // ==========================================
+// VALIDATION DES CHAMPS OBLIGATOIRES
+// ==========================================
 
+// Vérification du titre.
+const title = document.getElementById("title").value.trim();
+
+// Vérification du responsable.
+const responsible = document.getElementById("responsible").value.trim();
+
+// Vérification de la date limite.
+const deadline = document.getElementById("deadline").value;
+
+// Si l'un des champs obligatoires est vide,
+// on affiche un message et on arrête l'exécution.
+if (title === "" || responsible === "" || deadline === "") {
+
+    alert("Veuillez renseigner le titre, le responsable et la date limite.");
+
+    return;
+}
     const description = document.getElementById("description").value;
-
-    const responsible = document.getElementById("responsible").value;
-
-    const deadline = document.getElementById("deadline").value;
 
     const priority = document.getElementById("priority").value;
 
