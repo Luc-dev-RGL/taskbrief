@@ -1,0 +1,23 @@
+# Dépendances
+node_modules/
+
+# Fichiers de build
+dist/
+dist-ssr/
+
+# Variables d'environnement
+.env
+.env.local
+.env.*.local
+
+# Journaux
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Éditeurs et système
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+*.local
