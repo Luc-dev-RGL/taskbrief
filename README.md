@@ -2,7 +2,7 @@
 
 **TaskBrief** est une application de gestion de tâches conçue pour aider une équipe à structurer son travail, clarifier les responsabilités et suivre l'avancement de ses activités.
 
-Le projet évolue progressivement d'un prototype JavaScript vers une application web construite avec **React** et **Vite**, avec une attention portée à la qualité du code, aux tests, à l'accessibilité et à l'automatisation.
+Le projet s'est construit par étapes : un prototype JavaScript initial, puis un frontend React + Vite fonctionnel, désormais accompagné d'un socle backend Express + PostgreSQL. Chaque étape est documentée, testée et validée avant de servir de fondation à la suivante.
 
 ---
 
@@ -18,7 +18,47 @@ TaskBrief vise à centraliser les informations essentielles d'une tâche :
 
 L'objectif est de rendre le suivi du travail plus lisible et de limiter les informations dispersées.
 
+## Architecture actuelle
+
+Le dépôt contient trois parties :
+
+| Partie | Emplacement | Rôle | État |
+|---|---|---|---|
+| Prototype historique | racine (`index.html`, `css/`, `js/`) | première maquette HTML/JavaScript | conservé comme référence, figé |
+| Frontend | `web/` | application React + Vite (tableau de bord) | cœur du développement courant |
+| Backend | `api/` | socle Express 5 + PostgreSQL | socle posé, routes métier à venir |
+
+Le prototype initial est conservé à la racine du dépôt. Le développement de l'application se fait dans `web/` et `api/`.
+
+### Frontend (`web/`)
+
+Application **React 19** construite avec **Vite**, servie en JavaScript natif (aucun TypeScript). Elle affiche un tableau de bord de type SaaS avec :
+
+- des indicateurs statistiques ;
+- une liste de tâches avec recherche, filtres et tri ;
+- un formulaire modale pour créer et modifier des tâches ;
+- une confirmation intégrée pour la suppression ;
+- une persistance des tâches dans le navigateur via `localStorage`.
+
+Le frontend est aujourd'hui **autonome** : les données vivent dans le navigateur utilisé. Il n'appelle pas encore l'API.
+
+### Backend (`api/`)
+
+Socle backend mis en place pour préparer la persistance partagée :
+
+- serveur HTTP **Express 5** avec Helmet, CORS et parsing JSON ;
+- connexion **PostgreSQL** via le driver `pg` ;
+- configuration centralisée, validée au démarrage, jamais affichée dans les logs ;
+- migrations SQL versionnées (tables `members`, `projects`, `tasks`) ;
+- seed initial reproductible (5 membres, 3 projets, 12 tâches) ;
+- endpoint de santé vérifiant réellement la base ;
+- gestion JSON cohérente des erreurs HTTP.
+
+L'API ne propose pas encore de routes métier : ni CRUD des tâches, ni authentification. Le frontend ne la consomme pas encore.
+
 ## Fonctionnalités disponibles
+
+### Tableau de bord (frontend)
 
 Le module Web comprend actuellement :
 
@@ -32,22 +72,35 @@ Le module Web comprend actuellement :
 - une interface responsive avec navigation adaptée aux petits écrans ;
 - des fenêtres modales avec gestion du focus et navigation au clavier.
 
-**À connaître :** cette version est un frontend autonome. Les données sont enregistrées dans le navigateur utilisé. Il n'y a pas encore d'API, de base de données distante, d'authentification ni de synchronisation entre plusieurs utilisateurs ou appareils.
+**À noter :** cette version du frontend est autonome. Les données sont enregistrées dans le navigateur utilisé : aucune synchronisation entre plusieurs utilisateurs, plusieurs appareils ou plusieurs onglets n'est assurée.
+
+### Socle backend (`api/`)
+
+- un endpoint de santé `GET /api/health` qui exécute réellement `SELECT 1` sur PostgreSQL ;
+- les migrations et le seed applicables à toute base PostgreSQL locale ou distante (Neon) ;
+- des tests unitaires et HTTP, complétés par des tests d'intégration PostgreSQL lorsqu'une base de test est fournie.
+
+**À noter :** l'API n'expose pas encore le CRUD des tâches ni l'authentification. Elle n'est pas destinée à être exposée publiquement en l'état.
 
 ## Technologies
 
-| Technologie | Utilisation |
-|---|---|
-| React | Construction de l'interface |
-| Vite | Serveur de développement et build |
-| JavaScript | Logique applicative |
-| CSS | Styles et interface responsive |
-| localStorage | Persistance locale des tâches |
-| Vitest et Testing Library | Tests unitaires et de composants |
-| Playwright | Tests de bout en bout (E2E) |
-| ESLint | Analyse statique du code |
-| Git et GitHub | Gestion du code source et collaboration |
-| GitHub Actions | Intégration continue |
+| Technologie | Côté | Utilisation |
+|---|---|---|
+| React 19 | Frontend | Construction de l'interface |
+| Vite | Frontend | Serveur de développement et build |
+| JavaScript | Frontend et backend | Logique applicative (sans TypeScript) |
+| CSS | Frontend | Styles et interface responsive |
+| localStorage | Frontend | Persistance locale des tâches |
+| Vitest et Testing Library | Frontend et backend | Tests unitaires et de composants |
+| Playwright | Frontend | Tests de bout en bout (E2E) |
+| ESLint | Frontend et backend | Analyse statique du code |
+| Express 5 | Backend | Serveur HTTP |
+| Helmet et CORS | Backend | En-têtes de sécurité et origines autorisées |
+| PostgreSQL et `pg` | Backend | Base de données et driver de connexion |
+| dotenv | Backend | Chargement des variables d'environnement |
+| Supertest | Backend | Tests HTTP |
+| Git et GitHub | Les deux | Gestion du code source et collaboration |
+| GitHub Actions | Les deux | Intégration continue |
 
 ## Structure du dépôt
 
@@ -56,7 +109,7 @@ taskbrief/
 ├── index.html                 # Prototype initial en HTML
 ├── css/                       # Styles du prototype initial
 ├── js/                        # JavaScript du prototype initial
-├── web/                       # Application Web React + Vite
+├── web/                       # Application frontend React + Vite
 │   ├── public/
 │   ├── src/
 │   │   ├── components/        # Composants de l'interface
@@ -68,20 +121,30 @@ taskbrief/
 │   ├── eslint.config.js
 │   ├── package.json
 │   └── README.md              # Documentation détaillée du module Web
+├── api/                       # Socle backend Express 5 + PostgreSQL
+│   ├── scripts/               # Scripts de migration et de seed
+│   ├── src/
+│   │   ├── config/            # Configuration validée au démarrage
+│   │   ├── controllers/
+│   │   ├── db/                # Pool PostgreSQL, migrations SQL, seed
+│   │   ├── middleware/        # Gestion des erreurs et routes inconnues
+│   │   └── routes/
+│   ├── test/                  # Tests unitaires, HTTP et base de données
+│   ├── .env.example           # Modèle de configuration
+│   └── README.md              # Documentation détaillée du module API
 └── .github/
     └── workflows/
-        └── web-ci.yml         # Vérifications automatiques
+        └── web-ci.yml         # Vérifications automatiques du frontend
 ```
-
-Le prototype initial est conservé à la racine du dépôt. Le développement courant de l'application se fait dans le dossier `web/`.
 
 ## Prérequis
 
 - Node.js **22.12 ou supérieur** ;
 - npm ;
-- Git.
+- Git ;
+- une base **PostgreSQL** accessible (locale ou distante) pour le backend uniquement.
 
-## Installation et lancement
+## Installation et lancement du frontend
 
 ### 1. Cloner le dépôt
 
@@ -103,11 +166,73 @@ npm install
 npm run dev
 ```
 
-Vite affiche dans le terminal l'adresse locale à ouvrir dans le navigateur (par défaut : `http://localhost:5173`).
+Vite affiche dans le terminal l'adresse locale à ouvrir dans le navigateur (par défaut : `http://localhost:5173`). Aucune variable d'environnement n'est nécessaire : les tâches sont stockées dans le `localStorage` du navigateur.
 
-## Tests et qualité du code
+## Installation et lancement du backend
 
-Depuis le dossier `web/`, les principales commandes sont :
+### 1. Installer les dépendances
+
+```bash
+cd api
+npm install
+```
+
+### 2. Configurer l'environnement
+
+```bash
+cp .env.example .env
+```
+
+Renseigner au minimum `DATABASE_URL` (voir la section suivante).
+
+### 3. Préparer la base de données
+
+Créer une base dédiée au développement, par exemple sur un PostgreSQL local :
+
+```sql
+CREATE DATABASE taskbrief;
+```
+
+Puis appliquer les migrations et le seed :
+
+```bash
+npm run db:setup
+```
+
+### 4. Démarrer le serveur
+
+```bash
+npm run dev
+```
+
+Le serveur écoute par défaut sur `http://localhost:3000`. Vérifier la connexion à la base :
+
+```bash
+curl http://localhost:3000/api/health
+# {"status":"ok","database":"connected"}
+```
+
+## Configuration PostgreSQL et variables d'environnement
+
+Les variables du backend sont définies dans `api/.env` (copié depuis `api/.env.example`) :
+
+| Variable | Obligatoire | Défaut | Rôle |
+|---|---|---|---|
+| `NODE_ENV` | Non | `development` | `development`, `test` ou `production` |
+| `PORT` | Non | `3000` | Port HTTP du serveur |
+| `DATABASE_URL` | **Oui** | — | Chaîne de connexion PostgreSQL |
+| `CORS_ORIGIN` | Non | `http://localhost:5173` | Origines autorisées, séparées par des virgules |
+| `DATABASE_SSL` | Non | — | Force SSL hors production avec `true` |
+
+Détails de configuration :
+
+- **PostgreSQL local** : créer une base (ex. `CREATE DATABASE taskbrief;`) puis adapter `DATABASE_URL` avec l'utilisateur et le mot de passe locaux ;
+- **Neon** : utiliser l'URL **poolée** fournie par le tableau de bord ; SSL est actif par défaut en production et `DATABASE_SSL=true` permet de le forcer hors production ;
+- **Base de test** : les tests d'intégration PostgreSQL nécessitent une base dédiée dont le nom se termine par `_test`, renseignée dans `TEST_DATABASE_URL`. Le serveur refuse de démarrer si la configuration indispensable est invalide.
+
+## Tests et vérification du code
+
+### Frontend (depuis le dossier `web/`)
 
 | Commande | Description |
 |---|---|
@@ -123,43 +248,57 @@ Pour exécuter les tests E2E pour la première fois, installer Chromium :
 npx playwright install chromium
 ```
 
-La vérification complète peut ensuite être lancée avec :
+### Backend (depuis le dossier `api/`)
 
-```bash
-npm run verify
-```
+| Commande | Description |
+|---|---|
+| `npm run lint` | Analyse statique avec ESLint |
+| `npm test` | Tests unitaires et HTTP (Vitest) |
+| `npm run db:migrate` | Applique les migrations SQL |
+| `npm run db:seed` | Applique le seed initial |
+| `npm run db:setup` | Migration puis seed |
+| `npm run verify` | Lint puis tests |
+
+Les tests d'intégration PostgreSQL sont exécutés uniquement si `TEST_DATABASE_URL` pointe vers une base de test dédiée (nom terminé par `_test`) ; sinon ils sont ignorés automatiquement.
 
 ## Intégration continue
 
-Le workflow GitHub Actions situé dans `.github/workflows/web-ci.yml` vérifie automatiquement le module Web lors des événements configurés sur le dépôt.
+Le workflow GitHub Actions situé dans `.github/workflows/web-ci.yml` vérifie automatiquement **le frontend** lors des push sur `master` et des pull requests touchant `web/`.
 
 Il exécute deux travaux :
 
 1. **Lint, tests unitaires et build** ;
 2. **Parcours E2E Playwright** sur Chromium.
 
-Cette automatisation permet de détecter les régressions avant l'intégration des changements dans la branche principale.
+L'API ne dispose pas encore de workflow dédié ; ses vérifications se lancent localement avec `npm run verify` depuis le dossier `api/`.
 
-## Documentation du module Web
+## Documentation des modules
 
-Le fichier [web/README.md](web/README.md) contient la documentation technique détaillée : organisation du code, fonctionnement du CRUD, persistance locale, tests, règles de qualité, CI et procédure de déploiement.
+- [web/README.md](web/README.md) : organisation du code, fonctionnement du CRUD, persistance locale, tests, règles de qualité, CI et procédure de déploiement du frontend.
+- [api/README.md](api/README.md) : configuration PostgreSQL, variables d'environnement, migrations, seed, endpoint de santé, tests et erreurs courantes du backend.
 
-## Évolutions envisagées
+## Feuille de route
 
-Les prochaines évolutions seront réalisées par étapes, après validation des fondations existantes :
+Étapes déjà réalisées :
 
-- conception et développement d'une API backend ;
-- intégration d'une base de données PostgreSQL ;
+- prototype HTML/JavaScript conservé à la racine ;
+- frontend React : tableau de bord, CRUD complet des tâches, persistance `localStorage`, tests (unitaires, composants, E2E) et intégration continue ;
+- backend : socle Express 5 + PostgreSQL — serveur, configuration validée, migrations, seed et endpoint de santé.
+
+Prochaines évolutions envisagées, par étapes :
+
+- routes métier de l'API : CRUD des tâches sur PostgreSQL ;
+- branchement du frontend sur l'API, en remplacement progressif du `localStorage` ;
 - authentification et gestion des utilisateurs ;
-- gestion des projets et des membres ;
+- gestion des projets et des membres côté application ;
 - collaboration et synchronisation des tâches ;
 - étude d'une application mobile.
 
-Ces éléments sont des perspectives : ils ne sont pas encore disponibles dans la version actuelle.
+Ces éléments sont des perspectives : seules les étapes réalisées sont décrites comme disponibles dans cette documentation.
 
 ## État du projet
 
-**État :** application Web frontend fonctionnelle, avec persistance locale, tests automatisés et intégration continue.
+**État :** frontend fonctionnel et autonome (persistance navigateur, tests automatisés, CI) ; socle backend opérationnel (santé, migrations, seed) ; les deux modules ne sont pas encore reliés.
 
 TaskBrief est développé de manière incrémentale : chaque évolution doit être documentée, testée et validée avant de servir de fondation à la suivante.
 
