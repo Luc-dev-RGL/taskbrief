@@ -1,0 +1,67 @@
+/* Pastilles de statut et de priorité : états visuels distincts
+   et immédiatement reconnaissables. Les statuts utilisent un point
+   coloré sur fond doux ; les priorités des teintes chaudes, avec
+   l'urgence en aplat pour ressortir d'un coup d'œil. */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+  flex-shrink: 0;
+}
+
+/* Statuts */
+.badge--status.badge--a_faire {
+  background-color: var(--color-neutral-soft);
+  color: #475569;
+}
+
+.badge--status.badge--en_cours {
+  background-color: var(--color-primary-soft-strong);
+  color: var(--color-primary-dark);
+}
+
+.badge--status.badge--terminee {
+  background-color: var(--color-success-soft);
+  color: #15803d;
+}
+
+.badge--status.badge--en_retard {
+  background-color: var(--color-danger-soft);
+  color: #b91c1c;
+}
+
+/* Priorités */
+.badge--priority.badge--basse {
+  background-color: transparent;
+  border: 1px solid var(--color-border-strong);
+  color: #64748b;
+  padding: 2px 9px;
+}
+
+.badge--priority.badge--moyenne {
+  background-color: var(--color-warning-soft);
+  color: #b45309;
+}
+
+.badge--priority.badge--haute {
+  background-color: var(--color-orange-soft);
+  color: #c2410c;
+}
+
+.badge--priority.badge--urgente {
+  background-color: var(--color-danger);
+  color: #ffffff;
+}

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import Sidebar from './components/Sidebar.jsx';
 import Header from './components/Header.jsx';
+import StatsGrid from './components/dashboard/StatsGrid.jsx';
+import TasksSection from './components/tasks/TasksSection.jsx';
 
 // Composant racine : coquille du tableau de bord TaskBrief.
 // La navigation latérale se replie derrière un voile sur mobile.
@@ -18,7 +20,8 @@ export default function App() {
       <div className="app__main">
         <Header onOpenNav={() => setNavOpen(true)} />
         <main className="app__content">
-          {/* Les indicateurs et la liste des tâches arrivent dans les prochains commits. */}
+          <StatsGrid />
+          <TasksSection />
         </main>
       </div>
     </div>
