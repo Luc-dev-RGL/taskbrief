@@ -148,10 +148,12 @@ export default function TaskModal({ tasks, onClose, onAddTask, task, onEditTask 
         <div className="task-modal__header">
           <div>
             <h2 className="task-modal__title" id="task-modal-title">
-              Nouvelle tâche
+              {isEditing ? 'Modifier la tâche' : 'Nouvelle tâche'}
             </h2>
             <p className="task-modal__subtitle">
-              Ajoutez une tâche au tableau de bord de l'équipe.
+              {isEditing
+                ? `Ajustez les informations de la tâche ${task.id}.`
+                : "Ajoutez une tâche au tableau de bord de l'équipe."}
             </p>
           </div>
           <button
@@ -255,7 +257,7 @@ export default function TaskModal({ tasks, onClose, onAddTask, task, onEditTask 
 
           <div className="task-modal__field">
             <label className="task-modal__label" htmlFor="task-status">
-              Statut initial
+              {isEditing ? 'Statut' : 'Statut initial'}
             </label>
             <select
               id="task-status"
@@ -276,8 +278,17 @@ export default function TaskModal({ tasks, onClose, onAddTask, task, onEditTask 
               Annuler
             </button>
             <button type="submit" className="task-modal__submit" disabled={submitted}>
-              <Icon name="plus" size={15} />
-              Créer la tâche
+              {isEditing ? (
+                <>
+                  <Icon name="edit" size={15} />
+                  Enregistrer les modifications
+                </>
+              ) : (
+                <>
+                  <Icon name="plus" size={15} />
+                  Créer la tâche
+                </>
+              )}
             </button>
           </div>
         </form>
