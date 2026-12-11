@@ -38,7 +38,7 @@ web/
 │   └── favicon.svg         # Icône de l'application
 ├── src/
 │   ├── main.jsx            # Point d'entrée React
-│   ├── App.jsx             # Coquille du tableau de bord (sidebar + voile mobile)
+│   ├── App.jsx             # État des tâches + coquille du tableau de bord
 │   ├── styles/
 │   │   └── global.css      # Design system : variables et styles de base
 │   ├── data/
@@ -52,12 +52,33 @@ web/
 │       │   └── StatCard.jsx / .css   # Carte d'indicateur
 │       ├── tasks/
 │       │   ├── TasksSection.jsx / .css  # Liste des tâches + filtres (statut, priorité, texte)
-│       │   └── TaskRow.jsx / .css       # Ligne de tâche
+│       │   ├── TaskRow.jsx / .css       # Ligne de tâche
+│       │   └── TaskModal.jsx / .css     # Fenêtre modale de création de tâche
 │       └── ui/
 │           ├── Badge.jsx / .css      # Pastilles de statut et de priorité
 │           └── Avatar.jsx / .css     # Avatars à initiales des membres
 └── vite.config.js          # Configuration Vite
 ```
+
+## Création de tâche
+
+La création d'une tâche est la première fonctionnalité métier du
+tableau de bord :
+
+- le bouton « Nouvelle tâche » de la section des tâches ouvre une
+  fenêtre modale (`components/tasks/TaskModal.jsx`) ;
+- le formulaire reprend le modèle existant de `data/tasks.js` — titre
+  obligatoire, description facultative, responsable, date d'échéance,
+  priorité et statut initial (défauts : Moyenne, À faire) ;
+- le titre est vérifié à la soumission : message d'erreur explicite,
+  soumission bloquée et protection anti double-soumission ;
+- l'identifiant est calculé d'après la liste en mémoire (T-013,
+  T-014…) : aucun compteur codé en dur ;
+- la liste des tâches vit dans l'état du composant `App` : la nouvelle
+  tâche apparaît aussitôt dans la liste et met à jour les statistiques,
+  le compteur « Mes tâches », les filtres et la recherche ;
+- aucune persistance ni aucun appel réseau : les créations restent en
+  mémoire le temps de la session, sans localStorage ni backend.
 
 ## Conventions du module
 
