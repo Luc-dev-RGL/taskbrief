@@ -121,18 +121,32 @@ export default function TaskModal({ tasks, onClose, onAddTask, task, onEditTask 
     submittedRef.current = true;
     setSubmitted(true);
 
-    // Objet tâche conforme au modèle existant de data/tasks.js :
-    // sans responsable ni projet renseigné, la référence est `null`.
-    onAddTask({
-      id: nextTaskId(tasks),
-      title: form.title.trim(),
-      description: form.description.trim(),
-      assigneeId: form.assigneeId || null,
-      projectId: null,
-      dueDate: form.dueDate,
-      priority: form.priority,
-      status: form.status,
-    });
+    if (isEditing) {
+      // Modification : l'identifiant et le projet d'origine sont
+      // conservés tels quels, seuls les champs éditables évoluent.
+      onEditTask({
+        ...task,
+        title: form.title.trim(),
+        description: form.description.trim(),
+        assigneeId: form.assigneeId || null,
+        dueDate: form.dueDate,
+        priority: form.priority,
+        status: form.status,
+      });
+    } else {
+      // Objet tâche conforme au modèle existant de data/tasks.js :
+      // sans responsable ni projet renseigné, la référence est `null`.
+      onAddTask({
+        id: nextTaskId(tasks),
+        title: form.title.trim(),
+        description: form.description.trim(),
+        assigneeId: form.assigneeId || null,
+        projectId: null,
+        dueDate: form.dueDate,
+        priority: form.priority,
+        status: form.status,
+      });
+    }
     onClose();
   };
 
