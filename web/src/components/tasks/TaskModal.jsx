@@ -48,6 +48,20 @@ export default function TaskModal({ tasks, onClose, onAddTask }) {
   // restitution du focus à l'élément qui a ouvert la fenêtre.
   // La page sous la modal reste figée : le défilement du corps est
   // suspendu tant que la fenêtre est ouverte, puis restitué au départ.
+  //
+  // Comportement de la dépendance `onClose` (Mission 04, point vérifié) :
+  // la prop est une closure créée par TasksSection à chacun de ses
+  // rendus, elle change donc d'identité quand le parent se met à jour.
+  // Aujourd'hui aucun état du parent n'évolue pendant l'ouverture — la
+  // fenêtre couvre l'interface, et la seule évolution possible (la
+  // soumission) démonte immédiatement la fenêtre dans la même vague de
+  // rendu. L'effet ne se réexécute donc jamais en cours d'utilisation :
+  // le focus est capturé puis restitué une seule fois, ce qui a été
+  // vérifié pour la création réussie, l'annulation et Échap (y compris
+  // avec le double montage de StrictMode en développement).
+  // À surveiller si un jour le parent peut se re-rendre pendant
+  // l'ouverture : le focus « précédent » serait alors capturé depuis la
+  // fenêtre elle-même ; il faudra stabiliser la référence de la prop.
   useEffect(() => {
     const previouslyFocused = document.activeElement;
     const previousBodyOverflow = document.body.style.overflow;
