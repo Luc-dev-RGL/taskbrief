@@ -1,0 +1,75 @@
+/* Carte statistique : surface claire, ombre discrète,
+   icône teintée selon la tonalité de l'indicateur. */
+
+.stat-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 20px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.stat-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.stat-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+}
+
+.stat-card__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.stat-card__value {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-card__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.stat-card__hint {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  margin-top: 2px;
+}
+
+.stat-card--neutral .stat-card__icon {
+  background-color: var(--color-neutral-soft);
+  color: #475569;
+}
+
+.stat-card--primary .stat-card__icon {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.stat-card--success .stat-card__icon {
+  background-color: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.stat-card--danger .stat-card__icon {
+  background-color: var(--color-danger-soft);
+  color: var(--color-danger);
+}

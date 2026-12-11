@@ -1,0 +1,60 @@
+import Icon from '../icons/Icon.jsx';
+import Badge from '../ui/Badge.jsx';
+import Avatar from '../ui/Avatar.jsx';
+import './TaskRow.css';
+
+const MONTHS_SHORT = [
+  'janv.',
+  'févr.',
+  'mars',
+  'avr.',
+  'mai',
+  'juin',
+  'juil.',
+  'août',
+  'sept.',
+  'oct.',
+  'nov.',
+  'déc.',
+];
+
+// « 2026-12-12 » → « 12 déc. »
+function formatDueDate(isoDate) {
+  const [, month, day] = isoDate.split('-').map(Number);
+  return `${day} ${MONTHS_SHORT[month - 1]}`;
+}
+
+// Ligne de tâche : titre, description, responsable, échéance,
+// priorité et statut — avec une discrète barre latérale de priorité.
+export default function TaskRow({ task, member, project }) {
+  const isLate = task.status === 'en_retard';
+
+  return (
+    <li className="task-row" data-priority={task.priority}>
+      <div className="task-row__main">
+        <div className="task-row__title-group">
+          <span className="task-row__id">{task.id}</span>
+          <h3 className="task-row__title">{task.title}</h3>
+        </div>
+        <p className="task-row__description">{task.description}</p>
+        <span className="task-row__project">
+          <Icon name="folder" size={12} />
+          {project ? project.name : ''}
+        </span>
+      </div>
+
+      <div className="task-row__meta">
+        <div className="task-row__assignee">
+          <Avatar name={member ? member.name : '?'} size={26} />
+          <span className="task-row__assignee-name">{member ? member.name : ''}</span>
+        </div>
+        <div className={`task-row__due${isLate ? ' task-row__due--late' : ''}`}>
+          <Icon name={isLate ? 'alert' : 'calendar'} size={14} />
+          <span>{formatDueDate(task.dueDate)}</span>
+        </div>
+        <Badge type="priority" value={task.priority} />
+        <Badge type="status" value={task.status} />
+      </div>
+    </li>
+  );
+}
