@@ -34,11 +34,27 @@ function validateForm(form) {
   return {};
 }
 
-// Fenêtre modale de création de tâche. Elle n'est rendue que lorsqu'elle
-// est ouverte : le formulaire repart donc de ses valeurs initiales à
-// chaque ouverture (réinitialisation garantie).
-export default function TaskModal({ tasks, onClose, onAddTask }) {
-  const [form, setForm] = useState(INITIAL_FORM);
+// Valeurs du formulaire dérivées d'une tâche existante : les références
+// vides (responsable, échéance) reviennent à la représentation du
+// formulaire (chaîne vide) plutôt qu'à `null`.
+function taskToForm(task) {
+  return {
+    title: task.title,
+    description: task.description || '',
+    assigneeId: task.assigneeId || '',
+    dueDate: task.dueDate || '',
+    priority: task.priority,
+    status: task.status,
+  };
+}
+
+// Fenêtre modale de création ou de modification de tâche. Elle n'est
+// rendue que lorsqu'elle est ouverte : le formulaire repart de ses
+// valeurs initiales à chaque ouverture — valeurs par défaut en création,
+// valeurs actuelles de la tâche en modification (prop `task`).
+export default function TaskModal({ tasks, onClose, onAddTask, task, onEditTask }) {
+  const isEditing = Boolean(task);
+  const [form, setForm] = useState(isEditing ? taskToForm(task) : INITIAL_FORM);
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
   const titleRef = useRef(null);
