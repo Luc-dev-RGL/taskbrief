@@ -46,8 +46,12 @@ export default function TaskModal({ tasks, onClose, onAddTask }) {
 
   // Focus initial sur le champ titre, fermeture au clavier (Échap) et
   // restitution du focus à l'élément qui a ouvert la fenêtre.
+  // La page sous la modal reste figée : le défilement du corps est
+  // suspendu tant que la fenêtre est ouverte, puis restitué au départ.
   useEffect(() => {
     const previouslyFocused = document.activeElement;
+    const previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     titleRef.current?.focus();
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') onClose();
@@ -55,6 +59,7 @@ export default function TaskModal({ tasks, onClose, onAddTask }) {
     document.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousBodyOverflow;
       previouslyFocused?.focus?.();
     };
   }, [onClose]);
