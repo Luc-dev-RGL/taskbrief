@@ -12,6 +12,24 @@ const BACKUP_KEY = 'taskbrief.tasks.v1.backup';
 const PRIORITIES = new Set(['basse', 'moyenne', 'haute', 'urgente']);
 const STATUSES = new Set(['a_faire', 'en_cours', 'terminee', 'en_retard']);
 
+// Une échéance vide est autorisée. Sinon, le format ISO YYYY-MM-DD et
+// l'existence réelle de la date sont vérifiés : 2025-02-29 ou
+// 2026-04-31 sont par exemple refusées.
+function isValidDueDate(value) {
+  if (typeof value !== 'string') return false;
+  if (value === '') return true;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+
+  const [year, month, day] = value.split('-').map(Number);
+  const date = new Date(0);
+  date.setUTCFullYear(year, month - 1, day);
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
 // Une tâche sauvegardée doit respecter la structure produite par
 // l'application : références nulles possibles, échéance vide possible.
 function isValidTask(task) {
@@ -21,15 +39,24 @@ function isValidTask(task) {
   if (typeof task.description !== 'string') return false;
   if (task.assigneeId !== null && typeof task.assigneeId !== 'string') return false;
   if (task.projectId !== null && typeof task.projectId !== 'string') return false;
-  if (typeof task.dueDate !== 'string') return false;
-  if (task.dueDate && !/^\d{4}-\d{2}-\d{2}$/.test(task.dueDate)) return false;
+  if (!isValidDueDate(task.dueDate)) return false;
   if (!PRIORITIES.has(task.priority)) return false;
   if (!STATUSES.has(task.status)) return false;
   return true;
 }
 
+// Les identifiants servent de clés React et de cible aux opérations
+// CRUD : deux tâches ne peuvent pas partager le même identifiant.
+function hasUniqueTaskIds(tasks) {
+  return new Set(tasks.map((task) => task.id)).size === tasks.length;
+}
+
 function isValidTaskList(value) {
-  return Array.isArray(value) && value.every(isValidTask);
+  return (
+    Array.isArray(value) &&
+    value.every(isValidTask) &&
+    hasUniqueTaskIds(value)
+  );
 }
 
 // La valeur brute est conservée pour analyse avant que l'effet de
@@ -43,8 +70,11 @@ function backupRawValue(raw) {
   }
 }
 
-// Lecture unique au montage. `raw === null` distingue l'absence de
-// données d'une liste vide volontairement sauvegardée (`[]`).
+// Lecture effectuée au montage. En développement, StrictMode peut
+// appeler deux fois l'initialiseur paresseux de App.jsx : la lecture
+// reste donc pure, et la copie de secours éventuelle est idempotente.
+// `raw === null` distingue l'absence de données d'une liste vide
+// volontairement sauvegardée (`[]`).
 export function loadTasks(fallbackTasks) {
   let raw;
   try {

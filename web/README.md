@@ -181,10 +181,12 @@ est isolée dans `src/services/taskStorage.js` :
   suppression sont couvertes sans toucher aux handlers CRUD ;
 - les données sauvegardées ne sont **jamais** fusionnées avec les
   données fictives, afin qu'une tâche supprimée ne réapparaisse pas ;
-- les tâches relues sont validées champ par champ (identifiant, titre,
-  description, références éventuellement nulles, échéance, priorité,
-  statut). Un JSON corrompu ou une structure invalide est copié dans
-  `taskbrief.tasks.v1.backup`, puis les tâches fictives sont restaurées ;
+- les tâches relues sont validées champ par champ (identifiant unique,
+  titre, description, références éventuellement nulles, échéance vide
+  ou date calendaire réelle au format `YYYY-MM-DD`, priorité, statut).
+  Un JSON corrompu, une structure invalide ou un identifiant dupliqué
+  est copié dans `taskbrief.tasks.v1.backup`, puis les tâches fictives
+  sont restaurées ;
 - un stockage inaccessible ou une écriture impossible (quota, mode
   privé) est signalé dans la console sans bloquer l'application, qui
   continue de fonctionner en mémoire ;
