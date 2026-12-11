@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
+import useModalA11y from '../../hooks/useModalA11y.js';
 import Icon from '../icons/Icon.jsx';
 import './ConfirmDialog.css';
 
@@ -17,29 +18,23 @@ export default function ConfirmDialog({
   onConfirm,
   onCancel,
 }) {
+  const dialogRef = useRef(null);
   const confirmRef = useRef(null);
 
-  useEffect(() => {
-    const previouslyFocused = document.activeElement;
-    const previousBodyOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    confirmRef.current?.focus();
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') onCancel();
-    };
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = previousBodyOverflow;
-      previouslyFocused?.focus?.();
-    };
-  }, [onCancel]);
+  // Focus initial sur la confirmation, maintien du focus dans la
+  // fenêtre, fermeture avec Échap et restitution du focus au déclencheur.
+  useModalA11y({
+    dialogRef,
+    initialFocusRef: confirmRef,
+    onEscape: onCancel,
+  });
 
   return (
     <div className="confirm-dialog" role="presentation">
       <div className="confirm-dialog__backdrop" onClick={onCancel} aria-hidden="true" />
       <div
         className="confirm-dialog__panel"
+        ref={dialogRef}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"

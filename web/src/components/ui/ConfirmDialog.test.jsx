@@ -54,6 +54,21 @@ describe('ConfirmDialog', () => {
     expect(screen.getByRole('button', { name: 'Supprimer la tâche' })).toHaveFocus();
   });
 
+  it('maintient la navigation Tab entre les deux actions', async () => {
+    const user = userEvent.setup();
+    renderDialog();
+
+    const cancelButton = screen.getByRole('button', { name: 'Annuler' });
+    const confirmButton = screen.getByRole('button', { name: 'Supprimer la tâche' });
+
+    expect(confirmButton).toHaveFocus();
+    await user.tab();
+    expect(cancelButton).toHaveFocus();
+
+    await user.tab({ shift: true });
+    expect(confirmButton).toHaveFocus();
+  });
+
   it('appelle le rappel de confirmation', async () => {
     const user = userEvent.setup();
     const { onConfirm } = renderDialog();

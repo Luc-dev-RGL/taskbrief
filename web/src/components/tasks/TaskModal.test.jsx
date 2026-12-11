@@ -88,7 +88,49 @@ describe('TaskModal en création', () => {
     const dialog = screen.getByRole('dialog', { name: 'Nouvelle tâche' });
     expect(dialog).toHaveAttribute('aria-modal', 'true');
     expect(dialog).toHaveAttribute('aria-labelledby', 'task-modal-title');
+    expect(dialog).toHaveAttribute('aria-describedby', 'task-modal-description');
+    expect(document.getElementById('task-modal-description')).toHaveTextContent(
+      "Ajoutez une tâche au tableau de bord de l'équipe.",
+    );
     expect(screen.getByLabelText(/Titre de la tâche/)).toHaveFocus();
+  });
+
+  it('maintient la navigation au clavier dans la fenêtre', async () => {
+    const user = userEvent.setup();
+    render(
+      <TaskModal tasks={tasks} onClose={vi.fn()} onAddTask={vi.fn()} onEditTask={vi.fn()} />,
+    );
+
+    const closeButton = screen.getByRole('button', { name: 'Fermer la fenêtre' });
+    const submitButton = screen.getByRole('button', { name: 'Créer la tâche' });
+
+    submitButton.focus();
+    await user.tab();
+    expect(closeButton).toHaveFocus();
+
+    await user.tab({ shift: true });
+    expect(submitButton).toHaveFocus();
+  });
+
+  it('ramène le focus dans la fenêtre lorsqu’il se trouve à l’extérieur', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <button type="button">Bouton extérieur</button>
+        <TaskModal
+          tasks={tasks}
+          onClose={vi.fn()}
+          onAddTask={vi.fn()}
+          onEditTask={vi.fn()}
+        />
+      </>,
+    );
+
+    const outsideButton = screen.getByRole('button', { name: 'Bouton extérieur' });
+    outsideButton.focus();
+    await user.tab();
+
+    expect(screen.getByRole('button', { name: 'Fermer la fenêtre' })).toHaveFocus();
   });
 
   it('crée une tâche complète et transmet les valeurs attendues', async () => {
@@ -223,10 +265,12 @@ describe('TaskModal en modification', () => {
     await user.click(trigger);
     expect(screen.getByRole('dialog', { name: 'Nouvelle tâche' })).toBeInTheDocument();
     expect(screen.getByLabelText(/Titre de la tâche/)).toHaveFocus();
+    expect(document.body.style.overflow).toBe('hidden');
 
     await user.keyboard('{Escape}');
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(trigger).toHaveFocus();
+    expect(document.body.style.overflow).toBe('');
   });
 });
