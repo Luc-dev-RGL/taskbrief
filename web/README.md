@@ -105,6 +105,34 @@ consolidation avant l'ajout de la modification et de la suppression :
   plus derrière la fenêtre ouverte ; le titre est borné à 120
   caractères.
 
+## Modification des tâches (lot CRUD)
+
+La fenêtre modale existante est réutilisée pour la modification :
+
+- chaque ligne de tâche porte un bouton de modification (icône crayon,
+  libellé accessible « Modifier la tâche T-xxx ») dans un groupe
+  d'actions en fin de ligne, destiné aussi à la suppression ;
+- la fenêtre s'ouvre pré-remplie avec les valeurs actuelles de la
+  tâche (titre, description, responsable, échéance, priorité, statut),
+  grâce à la prop `task` et à la conversion `taskToForm` ;
+- le mode est dérivé de la présence de la prop : titres, sous-titre
+  (rappel de l'identifiant), champ « Statut » et bouton « Enregistrer
+  les modifications » s'adaptent, sans créer une seconde fenêtre ;
+- à la soumission, l'identifiant et le projet d'origine sont conservés
+  tels quels — seuls les champs éditables évoluent — et la tâche est
+  remplacée dans l'état de `App` par `handleEditTask` ;
+- statistiques, compteur « Mes tâches », puces de filtre, recherche et
+  tri se recalculent automatiquement (ils dérivent de la liste) ;
+- annulation (bouton ou Échap) laisse la tâche inchangée ; la
+  validation du titre obligatoire et la protection anti
+  double-soumission s'appliquent comme en création ;
+- parcours vérifiés dans le navigateur : préremplissage fidèle,
+  modification de tous les champs, conservation de l'identifiant,
+  recalcul des compteurs, recherche et tri après modification,
+  validation bloquante sur titre vide, fermeture sans effet de bord,
+  restitution du focus au bouton d'ouverture, rendu sous 390 px de
+  large, console sans erreur.
+
 ## Conventions du module
 
 - **Composants** : un composant = un fichier `.jsx` nommé en PascalCase
