@@ -80,6 +80,31 @@ tableau de bord :
 - aucune persistance ni aucun appel réseau : les créations restent en
   mémoire le temps de la session, sans localStorage ni backend.
 
+## Stabilisation de la création (lot CRUD)
+
+La création a fait l'objet d'une passe de vérification et de
+consolidation avant l'ajout de la modification et de la suppression :
+
+- **Parcours vérifiés dans le navigateur** : création complète (tous
+  champs renseignés), création minimale (titre seul), soumission vide
+  bloquée avec message d'erreur, fermeture par Échap et par annulation
+  sans effet de bord, compatibilité de la nouvelle tâche avec la
+  recherche, les filtres de statut et de priorité, le tri par échéance
+  et les compteurs (cartes statistiques, puces de filtre, « Mes
+  tâches ») ; rendu vérifié sous 390 px de large, console navigateur
+  sans erreur.
+- **Gestion du focus** : le focus part du champ titre à l'ouverture et
+  revient à l'élément déclencheur à la fermeture, quel que soit le
+  chemin de sortie (création réussie, Échap, annulation). L'analyse du
+  code a confirmé que la dépendance de l'effet d'ouverture à la prop
+  `onClose` reste sans effet à l'usage : aucune évolution du parent
+  n'est possible pendant l'ouverture. L'implémentation a été conservée
+  et documentée dans le composant.
+- **Corrections apportées** : un paragraphe vide n'est plus rendu pour
+  une tâche sans description ; la page du tableau de bord ne défile
+  plus derrière la fenêtre ouverte ; le titre est borné à 120
+  caractères.
+
 ## Conventions du module
 
 - **Composants** : un composant = un fichier `.jsx` nommé en PascalCase
