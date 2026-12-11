@@ -1,0 +1,21 @@
+/* Pied de page : rappel de la marque et informations de version. */
+
+.footer {
+  border-top: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  text-align: center;
+  padding: 26px 24px 30px;
+}
+
+.footer-tagline {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.footer-meta {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
