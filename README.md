@@ -100,7 +100,7 @@ Le module Web comprend actuellement :
 | dotenv | Backend | Chargement des variables d'environnement |
 | Supertest | Backend | Tests HTTP |
 | Git et GitHub | Les deux | Gestion du code source et collaboration |
-| GitHub Actions | Les deux | Intégration continue |
+| GitHub Actions | Frontend | Intégration continue |
 
 ## Structure du dépôt
 
