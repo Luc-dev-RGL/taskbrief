@@ -123,6 +123,40 @@
   font-weight: 600;
 }
 
+/* Actions de ligne : boutons discrets au trait, réhaussés au survol. */
+.task-row__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.task-row__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.task-row__action:hover {
+  background-color: var(--color-primary-soft);
+  border-color: var(--color-primary-soft-strong);
+  color: var(--color-primary);
+}
+
+.task-row__action:focus-visible {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft-strong);
+}
+
 /* Tablettes étroites : le nom du responsable cède la place,
    l'avatar seul identifie la personne. */
 @media (max-width: 900px) {

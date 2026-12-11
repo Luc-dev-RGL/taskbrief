@@ -28,7 +28,9 @@ function formatDueDate(isoDate) {
 
 // Ligne de tâche : titre, description, responsable, échéance,
 // priorité et statut — avec une discrète barre latérale de priorité.
-export default function TaskRow({ task, member, project }) {
+// Les actions (modification pour l'instant) apparaissent en fin de
+// ligne quand leurs rappels sont fournis par la liste.
+export default function TaskRow({ task, member, project, onEdit }) {
   const isLate = task.status === 'en_retard';
 
   return (
@@ -60,6 +62,19 @@ export default function TaskRow({ task, member, project }) {
         </div>
         <Badge type="priority" value={task.priority} />
         <Badge type="status" value={task.status} />
+        {onEdit ? (
+          <div className="task-row__actions">
+            <button
+              type="button"
+              className="task-row__action"
+              onClick={() => onEdit(task)}
+              aria-label={`Modifier la tâche ${task.id}`}
+              title="Modifier la tâche"
+            >
+              <Icon name="edit" size={15} />
+            </button>
+          </div>
+        ) : null}
       </div>
     </li>
   );
