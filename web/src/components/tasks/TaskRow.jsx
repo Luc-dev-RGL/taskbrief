@@ -28,9 +28,9 @@ function formatDueDate(isoDate) {
 
 // Ligne de tâche : titre, description, responsable, échéance,
 // priorité et statut — avec une discrète barre latérale de priorité.
-// Les actions (modification pour l'instant) apparaissent en fin de
-// ligne quand leurs rappels sont fournis par la liste.
-export default function TaskRow({ task, member, project, onEdit }) {
+// Les actions (modification, suppression) apparaissent en fin de ligne
+// quand leurs rappels sont fournis par la liste.
+export default function TaskRow({ task, member, project, onEdit, onDelete }) {
   const isLate = task.status === 'en_retard';
 
   return (
@@ -62,17 +62,30 @@ export default function TaskRow({ task, member, project, onEdit }) {
         </div>
         <Badge type="priority" value={task.priority} />
         <Badge type="status" value={task.status} />
-        {onEdit ? (
+        {onEdit || onDelete ? (
           <div className="task-row__actions">
-            <button
-              type="button"
-              className="task-row__action"
-              onClick={() => onEdit(task)}
-              aria-label={`Modifier la tâche ${task.id}`}
-              title="Modifier la tâche"
-            >
-              <Icon name="edit" size={15} />
-            </button>
+            {onEdit ? (
+              <button
+                type="button"
+                className="task-row__action"
+                onClick={() => onEdit(task)}
+                aria-label={`Modifier la tâche ${task.id}`}
+                title="Modifier la tâche"
+              >
+                <Icon name="edit" size={15} />
+              </button>
+            ) : null}
+            {onDelete ? (
+              <button
+                type="button"
+                className="task-row__action task-row__action--danger"
+                onClick={() => onDelete(task)}
+                aria-label={`Supprimer la tâche ${task.id}`}
+                title="Supprimer la tâche"
+              >
+                <Icon name="trash" size={15} />
+              </button>
+            ) : null}
           </div>
         ) : null}
       </div>

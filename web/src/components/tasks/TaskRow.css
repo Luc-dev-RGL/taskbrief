@@ -157,6 +157,18 @@
   box-shadow: 0 0 0 3px var(--color-primary-soft-strong);
 }
 
+/* Variante danger : la suppression se teinte de rouge au survol. */
+.task-row__action--danger:hover {
+  background-color: var(--color-danger-soft);
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.task-row__action--danger:focus-visible {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 3px var(--color-danger-soft);
+}
+
 /* Tablettes étroites : le nom du responsable cède la place,
    l'avatar seul identifie la personne. */
 @media (max-width: 900px) {
