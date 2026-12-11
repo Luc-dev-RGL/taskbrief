@@ -133,6 +133,38 @@ La fenêtre modale existante est réutilisée pour la modification :
   restitution du focus au bouton d'ouverture, rendu sous 390 px de
   large, console sans erreur.
 
+## Suppression des tâches (lot CRUD)
+
+La suppression passe par une confirmation intégrée, jamais par le
+`confirm()` natif du navigateur :
+
+- chaque ligne de tâche porte un bouton corbeille (variante danger du
+  groupe d'actions, libellé accessible « Supprimer la tâche T-xxx ») ;
+- le clic mémorise la tâche visée et ouvre la primitive
+  `components/ui/ConfirmDialog.jsx` : une alertdialog centrée au
+  vocabulaire visuel du tableau de bord (voile, carte, pastille
+  d'alerte rouge), au-dessus de la fenêtre des tâches si nécessaire ;
+- le message rappelle l'identifiant et le titre de la tâche et précise
+  que l'action est irréversible ; les libellés sont paramétrables
+  (« Annuler » / « Supprimer la tâche ») ;
+- confirmer retire la tâche de l'état de `App` par
+  `handleDeleteTask` : la liste, les cartes statistiques, le compteur
+  « Mes tâches », les puces de filtre et la recherche se recalculent
+  seuls ; l'identifiant suivant calculé à la création reste cohérent
+  avec la liste restante ;
+- annuler (bouton, Échap ou clic sur le voile) ne change rien ; le
+  focus part du bouton confirmatoire et revient à l'élément
+  déclencheur tant que la ligne existe encore ; le défilement de la
+  page est suspendu pendant l'affichage ;
+- la nuance `--color-danger-dark` a été ajoutée au design system pour
+  l'état de survol du bouton confirmatoire ;
+- parcours vérifiés dans le navigateur : affichage de la confirmation
+  (titre, message, libellés, focus), annulation par Échap et par
+  bouton sans suppression, confirmation de suppression avec mise à
+  jour immédiate de la liste et des compteurs, état vide de la liste
+  filtrée après suppression, identifiant suivant cohérent (T-013),
+  rendu sous 390 px de large, console navigateur sans erreur.
+
 ## Conventions du module
 
 - **Composants** : un composant = un fichier `.jsx` nommé en PascalCase
