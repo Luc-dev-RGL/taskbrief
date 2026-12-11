@@ -195,12 +195,13 @@ Sous Bash :
 TEST_DATABASE_URL='postgresql://utilisateur:mot_de_passe@localhost:5432/taskbrief_test' npm test
 ```
 
-Par sécurité, le helper de test refuse :
+Par sécurité, le helper de test analyse le nom réel de la base dans le chemin de l’URL et refuse :
 
-- une URL contenant `neon.tech` ;
-- une base dont le nom ne se termine pas par `_test`.
+- une URL PostgreSQL absente, mal formée ou avec un autre schéma ;
+- une URL ciblant `neon.tech` ;
+- une base dont le nom, indépendamment des paramètres de connexion, ne se termine pas par `_test`.
 
-Ne jamais pointer `TEST_DATABASE_URL` vers une base de production.
+Cette validation est effectuée avant toute connexion ou réinitialisation du schéma. Ne jamais pointer `TEST_DATABASE_URL` vers une base de production.
 
 Vérification complète :
 
