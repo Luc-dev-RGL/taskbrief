@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { members, projects } from '../../data/tasks.js';
 import Badge, { STATUS_LABELS } from '../ui/Badge.jsx';
 import Icon from '../icons/Icon.jsx';
+import ConfirmDialog from '../ui/ConfirmDialog.jsx';
 import TaskRow from './TaskRow.jsx';
 import TaskModal from './TaskModal.jsx';
 import './TasksSection.css';
@@ -35,12 +36,13 @@ function compareDueDates(a, b) {
 // filtres par statut et priorité, liste triée par échéance.
 // La liste provient de l'état du composant App (prop `tasks`) ; la
 // création et la modification passent par la même fenêtre modale
-// TaskModal, qui reçoit la tâche à modifier en prop `task` le cas
-// échéant.
-export default function TasksSection({ tasks, onAddTask, onEditTask }) {
+// TaskModal, et la suppression exige une confirmation dans la fenêtre
+// intégrée ConfirmDialog avant de rejoindre le rappel onDeleteTask.
+export default function TasksSection({ tasks, onAddTask, onEditTask, onDeleteTask }) {
   const [query, setQuery] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
+  const [taskToDelete, setTaskToDelete] = useState(null);
   const [statusFilter, setStatusFilter] = useState('tous');
   const [priorityFilter, setPriorityFilter] = useState('toutes');
 
@@ -143,6 +145,7 @@ export default function TasksSection({ tasks, onAddTask, onEditTask }) {
                 setEditingTask(taskToEdit);
                 setModalOpen(true);
               }}
+              onDelete={(taskToRemove) => setTaskToDelete(taskToRemove)}
             />
           ))}
         </ul>
@@ -171,6 +174,19 @@ export default function TasksSection({ tasks, onAddTask, onEditTask }) {
           }}
           onAddTask={onAddTask}
           onEditTask={onEditTask}
+        />
+      ) : null}
+
+      {taskToDelete ? (
+        <ConfirmDialog
+          title="Supprimer la tâche"
+          message={`La tâche ${taskToDelete.id} « ${taskToDelete.title} » sera supprimée du tableau de bord. Cette action est irréversible.`}
+          confirmLabel="Supprimer la tâche"
+          onCancel={() => setTaskToDelete(null)}
+          onConfirm={() => {
+            onDeleteTask(taskToDelete);
+            setTaskToDelete(null);
+          }}
         />
       ) : null}
     </section>
