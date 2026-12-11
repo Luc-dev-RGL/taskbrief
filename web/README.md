@@ -1,10 +1,14 @@
 # TaskBrief — Application Web
 
 Application Web de TaskBrief, construite avec **React** et **Vite**.
-Ce module fait partie du monorepo TaskBrief (`web/`, `mobile/`, `api/`, `docs/`).
+Ce module fait partie du dépôt TaskBrief, qui contient également le
+socle backend (`api/` — Express 5, PostgreSQL) et le prototype HTML
+historique conservé à la racine du dépôt.
+
 L'interface actuelle est un **tableau de bord SaaS** dont les tâches
-sont persistées dans le navigateur via `localStorage` : aucune API,
-aucune base de données, aucun backend.
+sont persistées dans le navigateur via `localStorage`. Le frontend
+reste autonome : il n'émet aucune requête réseau et ne consomme pas
+encore l'API du dépôt.
 
 ## Prérequis
 
@@ -51,7 +55,8 @@ web/
 │   ├── data/
 │   │   └── tasks.js        # Données fictives locales (membres, projets, tâches)
 │   ├── services/
-│   │   └── taskStorage.js  # Persistance localStorage des tâches
+│   │   ├── taskStorage.js        # Persistance localStorage des tâches
+│   │   └── taskStorage.test.js   # Tests du service de persistance
 │   ├── hooks/
 │   │   └── useModalA11y.js # Focus, Échap et défilement des modales
 │   ├── test/
@@ -65,11 +70,15 @@ web/
 │       │   └── StatCard.jsx / .css   # Carte d'indicateur
 │       ├── tasks/
 │       │   ├── TasksSection.jsx / .css  # Liste des tâches + filtres (statut, priorité, texte)
-│       │   ├── TaskRow.jsx / .css       # Ligne de tâche
-│       │   └── TaskModal.jsx / .css     # Fenêtre modale de création de tâche
+│       │   ├── TaskRow.jsx / .css       # Ligne de tâche (actions de modification et suppression)
+│       │   ├── TaskRow.test.jsx         # Tests de la ligne de tâche
+│       │   ├── TaskModal.jsx / .css     # Fenêtre modale de création et de modification
+│       │   └── TaskModal.test.jsx       # Tests de la fenêtre de tâches
 │       └── ui/
-│           ├── Badge.jsx / .css      # Pastilles de statut et de priorité
-│           └── Avatar.jsx / .css     # Avatars à initiales des membres
+│           ├── Badge.jsx / .css             # Pastilles de statut et de priorité
+│           ├── Avatar.jsx / .css            # Avatars à initiales des membres
+│           ├── ConfirmDialog.jsx / .css     # Confirmation de suppression (alertdialog)
+│           └── ConfirmDialog.test.jsx       # Tests de la fenêtre de confirmation
 ├── e2e/
 │   └── taskbrief.spec.js   # Parcours de bout en bout Playwright
 ├── eslint.config.js        # Configuration ESLint (flat config)
@@ -77,6 +86,18 @@ web/
 ├── vite.config.js          # Configuration Vite
 └── vitest.config.js        # Configuration Vitest et jsdom
 ```
+
+## Navigation du tableau de bord
+
+La barre latérale (`components/Sidebar.jsx`) affiche six entrées :
+Vue d'ensemble, Mes tâches (avec compteur), Toutes les tâches,
+Projets, Membres de l'équipe et Paramètres.
+
+**Seule la vue d'ensemble est un espace implémenté.** Les autres
+entrées sont des éléments de navigation visuelle : cliquer ne mène à
+aucun autre écran, et aucune page n'existe pour ces espaces. Le
+compteur « Mes tâches » est réel (calculé d'après les tâches assignées
+à l'utilisateur fictif), mais l'espace associé n'existe pas encore.
 
 ## Création de tâche
 
@@ -297,8 +318,10 @@ de Vercel ; les deux systèmes peuvent être activés en parallèle.
   (5 membres, 3 projets) et les 12 tâches fictives servant de premier
   jeu. Les tâches sont ensuite persistées dans `localStorage` ; les
   membres et projets restent en code. Le filtrage s'applique uniquement
-  aux données locales — il ne repose sur aucun backend. Les futures
-  entités côté `api/` reprendront ces formes.
+  aux données locales — le frontend n'appelle pas encore l'API. Le
+  seed du backend (`api/`) reprend fidèlement ces mêmes données
+  (5 membres, 3 projets, 12 tâches) pour préparer la bascule future
+  vers PostgreSQL.
 - **Langue** : l'interface et les commentaires du code sont rédigés en français.
 - **Dépendances** : toute nouvelle dépendance doit être justifiée avant
   ajout. Aucune bibliothèque d'icônes ni aucun framework CSS n'est
