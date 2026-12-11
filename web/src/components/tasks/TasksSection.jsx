@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react';
-import { tasks as allTasks, members, projects } from '../../data/tasks.js';
+import { members, projects } from '../../data/tasks.js';
 import Badge, { STATUS_LABELS } from '../ui/Badge.jsx';
 import Icon from '../icons/Icon.jsx';
+import ConfirmDialog from '../ui/ConfirmDialog.jsx';
 import TaskRow from './TaskRow.jsx';
+import TaskModal from './TaskModal.jsx';
 import './TasksSection.css';
 
 const STATUS_FILTERS = [
@@ -21,11 +23,26 @@ const PRIORITY_OPTIONS = [
   { value: 'urgente', label: 'Urgente' },
 ];
 
+// Tri par échéance croissante ; les tâches sans échéance passent en fin
+// de liste (une tâche nouvellement créée peut en être dépourvue).
+function compareDueDates(a, b) {
+  if (!a.dueDate && !b.dueDate) return 0;
+  if (!a.dueDate) return 1;
+  if (!b.dueDate) return -1;
+  return a.dueDate.localeCompare(b.dueDate);
+}
+
 // Section principale de gestion des tâches : recherche locale,
 // filtres par statut et priorité, liste triée par échéance.
-// Le filtrage s'applique uniquement aux données fictives locales.
-export default function TasksSection() {
+// La liste provient de l'état du composant App (prop `tasks`) ; la
+// création et la modification passent par la même fenêtre modale
+// TaskModal, et la suppression exige une confirmation dans la fenêtre
+// intégrée ConfirmDialog avant de rejoindre le rappel onDeleteTask.
+export default function TasksSection({ tasks, onAddTask, onEditTask, onDeleteTask }) {
   const [query, setQuery] = useState('');
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState(null);
+  const [taskToDelete, setTaskToDelete] = useState(null);
   const [statusFilter, setStatusFilter] = useState('tous');
   const [priorityFilter, setPriorityFilter] = useState('toutes');
 
@@ -33,16 +50,16 @@ export default function TasksSection() {
   const projectById = useMemo(() => new Map(projects.map((p) => [p.id, p])), []);
 
   const statusCounts = useMemo(() => {
-    const counts = { tous: allTasks.length };
-    for (const task of allTasks) {
+    const counts = { tous: tasks.length };
+    for (const task of tasks) {
       counts[task.status] = (counts[task.status] || 0) + 1;
     }
     return counts;
-  }, []);
+  }, [tasks]);
 
   const visibleTasks = useMemo(() => {
     const search = query.trim().toLowerCase();
-    return allTasks
+    return tasks
       .filter((task) => statusFilter === 'tous' || task.status === statusFilter)
       .filter((task) => priorityFilter === 'toutes' || task.priority === priorityFilter)
       .filter(
@@ -51,20 +68,24 @@ export default function TasksSection() {
           task.title.toLowerCase().includes(search) ||
           task.description.toLowerCase().includes(search),
       )
-      .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
-  }, [query, statusFilter, priorityFilter]);
+      .sort(compareDueDates);
+  }, [query, statusFilter, priorityFilter, tasks]);
 
   return (
     <section className="tasks" aria-label="Gestion des tâches">
       <div className="tasks__header">
         <div className="tasks__heading">
           <h2 className="tasks__title">Toutes les tâches</h2>
-          <span className="tasks__count">{allTasks.length}</span>
+          <span className="tasks__count">{tasks.length}</span>
         </div>
         <button
           type="button"
           className="tasks__new-button"
-          title="Création de tâche — bientôt disponible"
+          onClick={() => {
+            setEditingTask(null);
+            setModalOpen(true);
+          }}
+          aria-haspopup="dialog"
         >
           <Icon name="plus" size={15} />
           Nouvelle tâche
@@ -120,6 +141,11 @@ export default function TasksSection() {
               task={task}
               member={memberById.get(task.assigneeId)}
               project={projectById.get(task.projectId)}
+              onEdit={(taskToEdit) => {
+                setEditingTask(taskToEdit);
+                setModalOpen(true);
+              }}
+              onDelete={(taskToRemove) => setTaskToDelete(taskToRemove)}
             />
           ))}
         </ul>
@@ -135,8 +161,34 @@ export default function TasksSection() {
 
       <p className="tasks__summary">
         {visibleTasks.length} tâche{visibleTasks.length > 1 ? 's' : ''} affichée
-        {visibleTasks.length > 1 ? 's' : ''} sur {allTasks.length}
+        {visibleTasks.length > 1 ? 's' : ''} sur {tasks.length}
       </p>
+
+      {modalOpen ? (
+        <TaskModal
+          tasks={tasks}
+          task={editingTask}
+          onClose={() => {
+            setModalOpen(false);
+            setEditingTask(null);
+          }}
+          onAddTask={onAddTask}
+          onEditTask={onEditTask}
+        />
+      ) : null}
+
+      {taskToDelete ? (
+        <ConfirmDialog
+          title="Supprimer la tâche"
+          message={`La tâche ${taskToDelete.id} « ${taskToDelete.title} » sera supprimée du tableau de bord. Cette action est irréversible.`}
+          confirmLabel="Supprimer la tâche"
+          onCancel={() => setTaskToDelete(null)}
+          onConfirm={() => {
+            onDeleteTask(taskToDelete);
+            setTaskToDelete(null);
+          }}
+        />
+      ) : null}
     </section>
   );
 }
