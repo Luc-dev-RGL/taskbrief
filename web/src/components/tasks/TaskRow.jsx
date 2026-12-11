@@ -38,7 +38,9 @@ export default function TaskRow({ task, member, project }) {
           <span className="task-row__id">{task.id}</span>
           <h3 className="task-row__title">{task.title}</h3>
         </div>
-        <p className="task-row__description">{task.description}</p>
+        {task.description ? (
+          <p className="task-row__description">{task.description}</p>
+        ) : null}
         {project ? (
           <span className="task-row__project">
             <Icon name="folder" size={12} />
