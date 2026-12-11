@@ -1,22 +1,52 @@
 /* ==========================================
-   1. VARIABLES GLOBALES
-   Palette et valeurs partagées par toute l'application.
-   (reprises du prototype initial pour assurer la continuité visuelle)
+   1. DESIGN SYSTEM — VARIABLES GLOBALES
+   Palette, typographie, espacements et ombres partagés
+   par tout le tableau de bord TaskBrief.
 ========================================== */
 
 :root {
+  /* Couleurs de marque */
   --color-primary: #2563eb;
   --color-primary-dark: #1d4ed8;
-  --color-primary-light: #dbeafe;
-  --color-bg: #f4f6f9;
+  --color-primary-soft: #eff6ff;
+  --color-primary-soft-strong: #dbeafe;
+
+  /* Surfaces et textes */
+  --color-bg: #f4f6fa;
   --color-surface: #ffffff;
-  --color-text: #222222;
-  --color-text-muted: #555555;
-  --color-border: #d0d5dd;
-  --radius-md: 6px;
-  --radius-lg: 10px;
-  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.08);
+  --color-text: #0f172a;
+  --color-text-secondary: #475569;
+  --color-text-muted: #94a3b8;
+  --color-border: #e4e9f1;
+  --color-border-strong: #cbd5e1;
+
+  /* Couleurs sémantiques (statuts et priorités) */
+  --color-success: #16a34a;
+  --color-success-soft: #dcfce7;
+  --color-warning: #d97706;
+  --color-warning-soft: #fef3c7;
+  --color-danger: #dc2626;
+  --color-danger-soft: #fee2e2;
+  --color-orange: #ea580c;
+  --color-orange-soft: #ffedd5;
+  --color-neutral-soft: #f1f5f9;
+
+  /* Rayons */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* Ombres discrètes */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.09);
+
+  /* Typographie */
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+
+  /* Structure */
+  --sidebar-width: 264px;
+  --content-max-width: 1380px;
 }
 
 /* ==========================================
@@ -27,29 +57,88 @@
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
 body {
   margin: 0;
   font-family: var(--font-sans);
   background-color: var(--color-bg);
   color: var(--color-text);
-  line-height: 1.6;
+  line-height: 1.55;
+  font-size: 15px;
   -webkit-font-smoothing: antialiased;
 }
 
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 /* ==========================================
-   3. STRUCTURE GÉNÉRALE DE LA PAGE
+   3. STRUCTURE DU TABLEAU DE BORD
+   Barre latérale + zone principale (en-tête collant,
+   contenu centré, voile mobile pour la navigation repliée).
 ========================================== */
 
 .app {
+  display: flex;
   min-height: 100vh;
+}
+
+.app__main {
+  flex: 1;
+  min-width: 0; /* empêche tout débordement horizontal */
   display: flex;
   flex-direction: column;
 }
 
-.app-main {
+.app__content {
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: 28px 32px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
   flex: 1;
+}
+
+/* Voile mobile affiché derrière la barre latérale ouverte */
+.app__overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  z-index: 35;
+}
+
+.app__overlay--visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (min-width: 769px) {
+  .app__overlay {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .app__content {
+    padding: 18px 16px 44px;
+    gap: 20px;
+  }
 }
