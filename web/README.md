@@ -28,12 +28,13 @@ Le serveur de développement démarre sur http://localhost:5173.
 | `npm run dev` | Serveur de développement avec rechargement à chaud |
 | `npm run build` | Build de production dans `dist/` |
 | `npm run preview` | Prévisualisation locale du build de production |
+| `npm run lint` | Vérification statique ESLint (aucun avertissement autorisé) |
 | `npm test` | Tests Vitest en mode interactif |
 | `npm run test:run` | Exécution unique des tests Vitest |
 | `npm run test:watch` | Tests Vitest en surveillance de fichiers |
 | `npm run test:e2e` | Parcours Playwright sur Chromium |
 | `npm run test:e2e:ui` | Interface graphique Playwright |
-| `npm run verify` | Tests Vitest, build puis parcours Playwright |
+| `npm run verify` | Lint, tests Vitest, build puis parcours Playwright |
 
 ## Organisation du code
 
@@ -71,6 +72,7 @@ web/
 │           └── Avatar.jsx / .css     # Avatars à initiales des membres
 ├── e2e/
 │   └── taskbrief.spec.js   # Parcours de bout en bout Playwright
+├── eslint.config.js        # Configuration ESLint (flat config)
 ├── playwright.config.js    # Configuration Playwright
 ├── vite.config.js          # Configuration Vite
 └── vitest.config.js        # Configuration Vitest et jsdom
@@ -208,10 +210,20 @@ est isolée dans `src/services/taskStorage.js` :
   `src/data/tasks.js`. Aucune synchronisation multi-onglets n'est
   assurée : la dernière écriture gagne.
 
-## Tests, accessibilité et CI
+## Vérifications statiques, tests et CI
 
-Le module dispose de trois niveaux de vérification automatique :
+Le module dispose de quatre niveaux de vérification automatique :
 
+- **Lint (ESLint + flat config)** : `npm run lint` analyse le code source,
+  les tests E2E et les fichiers de configuration avec les règles
+  recommandées JavaScript, React et React Hooks. L'option
+  `--max-warnings=0` transforme tout avertissement en échec. Les règles
+  `react/prop-types` et `react/no-unescaped-entities` sont désactivées :
+  le projet est en JavaScript sans PropTypes et le texte français contient
+  naturellement des apostrophes. ESLint est épinglé en version 9, dernière
+  série compatible avec les dépendances déclarées par
+  `eslint-plugin-react` ; la migration vers ESLint 10 pourra être faite
+  lorsque ce plugin la déclarera compatible.
 - **Tests unitaires et de composants (Vitest + Testing Library + jsdom)** :
   les fichiers `*.test.js` / `*.test.jsx` vivent à côté du code testé.
   Ils couvrent le service de persistance (lecture, validation, sauvegarde,
@@ -226,8 +238,8 @@ Le module dispose de trois niveaux de vérification automatique :
   dédié et `--bypass-lock`, ce qui permet de laisser ouvert un serveur de
   développement sur le port 5173. Installer le navigateur une fois avec
   `npx playwright install chromium`, puis lancer `npm run test:e2e`.
-- **Build de production** : `npm run build`. `npm run verify` enchaîne les
-  tests Vitest, le build et les parcours Playwright.
+- **Build de production** : `npm run build`. `npm run verify` enchaîne le
+  lint, les tests Vitest, le build et les parcours Playwright.
 
 Les deux modales partagent `hooks/useModalA11y.js` : focus initial, piège
 à focus avec Tab et Maj + Tab, fermeture avec Échap, suspension du
@@ -236,12 +248,11 @@ couvrent ces comportements.
 
 La CI GitHub Actions est définie dans `.github/workflows/web-ci.yml`.
 Elle s'exécute sur les modifications de `web/` (push sur `master` et
-pull requests) et comporte deux travaux : `Tests unitaires et build`
-(`npm ci`, `npm run test:run`, `npm run build`) puis `Parcours Playwright`
-(installation de Chromium, `npm run test:e2e`). En cas d'échec, le rapport
-Playwright et les traces sont publiés comme artefact pendant sept jours.
-Aucun linter n'est configuré dans le module à ce stade : les tests, le
-build et les parcours E2E constituent le socle de vérification.
+pull requests) et comporte deux travaux : `Lint, tests unitaires et build`
+(`npm ci`, `npm run lint`, `npm run test:run`, `npm run build`) puis
+`Parcours Playwright` (installation de Chromium, `npm run test:e2e`). En
+cas d'échec, le rapport Playwright et les traces sont publiés comme
+artefact pendant sept jours.
 
 ## Déploiement sur Vercel
 
