@@ -147,6 +147,7 @@ export default function TaskModal({ tasks, onClose, onAddTask }) {
               value={form.title}
               onChange={setField('title')}
               placeholder="Ex. : Préparer la revue de sprint"
+              maxLength={120}
               aria-required="true"
               aria-invalid={errors.title ? 'true' : undefined}
               aria-describedby={errors.title ? 'task-title-error' : undefined}
