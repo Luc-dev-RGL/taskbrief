@@ -18,9 +18,11 @@ const MONTHS_SHORT = [
   'déc.',
 ];
 
-// « 2026-12-12 » → « 12 déc. »
+// « 2026-12-12 » → « 12 déc. » ; sans échéance renseignée, tiret d'attente.
 function formatDueDate(isoDate) {
+  if (!isoDate) return '—';
   const [, month, day] = isoDate.split('-').map(Number);
+  if (!month || !day) return '—';
   return `${day} ${MONTHS_SHORT[month - 1]}`;
 }
 
@@ -37,16 +39,18 @@ export default function TaskRow({ task, member, project }) {
           <h3 className="task-row__title">{task.title}</h3>
         </div>
         <p className="task-row__description">{task.description}</p>
-        <span className="task-row__project">
-          <Icon name="folder" size={12} />
-          {project ? project.name : ''}
-        </span>
+        {project ? (
+          <span className="task-row__project">
+            <Icon name="folder" size={12} />
+            {project.name}
+          </span>
+        ) : null}
       </div>
 
       <div className="task-row__meta">
         <div className="task-row__assignee">
-          <Avatar name={member ? member.name : '?'} size={26} />
-          <span className="task-row__assignee-name">{member ? member.name : ''}</span>
+          <Avatar name={member ? member.name : 'Non assigné'} size={26} />
+          <span className="task-row__assignee-name">{member ? member.name : 'Non assigné'}</span>
         </div>
         <div className={`task-row__due${isLate ? ' task-row__due--late' : ''}`}>
           <Icon name={isLate ? 'alert' : 'calendar'} size={14} />

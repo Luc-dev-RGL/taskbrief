@@ -3,6 +3,7 @@ import { members, projects } from '../../data/tasks.js';
 import Badge, { STATUS_LABELS } from '../ui/Badge.jsx';
 import Icon from '../icons/Icon.jsx';
 import TaskRow from './TaskRow.jsx';
+import TaskModal from './TaskModal.jsx';
 import './TasksSection.css';
 
 const STATUS_FILTERS = [
@@ -32,9 +33,11 @@ function compareDueDates(a, b) {
 
 // Section principale de gestion des tâches : recherche locale,
 // filtres par statut et priorité, liste triée par échéance.
-// La liste provient de l'état du composant App (prop `tasks`).
-export default function TasksSection({ tasks }) {
+// La liste provient de l'état du composant App (prop `tasks`) et la
+// création passe par la fenêtre modale TaskModal.
+export default function TasksSection({ tasks, onAddTask }) {
   const [query, setQuery] = useState('');
+  const [modalOpen, setModalOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState('tous');
   const [priorityFilter, setPriorityFilter] = useState('toutes');
 
@@ -73,7 +76,8 @@ export default function TasksSection({ tasks }) {
         <button
           type="button"
           className="tasks__new-button"
-          title="Création de tâche — bientôt disponible"
+          onClick={() => setModalOpen(true)}
+          aria-haspopup="dialog"
         >
           <Icon name="plus" size={15} />
           Nouvelle tâche
@@ -146,6 +150,14 @@ export default function TasksSection({ tasks }) {
         {visibleTasks.length} tâche{visibleTasks.length > 1 ? 's' : ''} affichée
         {visibleTasks.length > 1 ? 's' : ''} sur {tasks.length}
       </p>
+
+      {modalOpen ? (
+        <TaskModal
+          tasks={tasks}
+          onClose={() => setModalOpen(false)}
+          onAddTask={onAddTask}
+        />
+      ) : null}
     </section>
   );
 }
