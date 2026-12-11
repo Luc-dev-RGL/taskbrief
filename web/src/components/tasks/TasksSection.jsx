@@ -33,11 +33,14 @@ function compareDueDates(a, b) {
 
 // Section principale de gestion des tâches : recherche locale,
 // filtres par statut et priorité, liste triée par échéance.
-// La liste provient de l'état du composant App (prop `tasks`) et la
-// création passe par la fenêtre modale TaskModal.
-export default function TasksSection({ tasks, onAddTask }) {
+// La liste provient de l'état du composant App (prop `tasks`) ; la
+// création et la modification passent par la même fenêtre modale
+// TaskModal, qui reçoit la tâche à modifier en prop `task` le cas
+// échéant.
+export default function TasksSection({ tasks, onAddTask, onEditTask }) {
   const [query, setQuery] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState(null);
   const [statusFilter, setStatusFilter] = useState('tous');
   const [priorityFilter, setPriorityFilter] = useState('toutes');
 
@@ -76,7 +79,10 @@ export default function TasksSection({ tasks, onAddTask }) {
         <button
           type="button"
           className="tasks__new-button"
-          onClick={() => setModalOpen(true)}
+          onClick={() => {
+            setEditingTask(null);
+            setModalOpen(true);
+          }}
           aria-haspopup="dialog"
         >
           <Icon name="plus" size={15} />
@@ -133,6 +139,10 @@ export default function TasksSection({ tasks, onAddTask }) {
               task={task}
               member={memberById.get(task.assigneeId)}
               project={projectById.get(task.projectId)}
+              onEdit={(taskToEdit) => {
+                setEditingTask(taskToEdit);
+                setModalOpen(true);
+              }}
             />
           ))}
         </ul>
@@ -154,8 +164,13 @@ export default function TasksSection({ tasks, onAddTask }) {
       {modalOpen ? (
         <TaskModal
           tasks={tasks}
-          onClose={() => setModalOpen(false)}
+          task={editingTask}
+          onClose={() => {
+            setModalOpen(false);
+            setEditingTask(null);
+          }}
           onAddTask={onAddTask}
+          onEditTask={onEditTask}
         />
       ) : null}
     </section>
