@@ -1,40 +1,40 @@
 import Icon from './icons/Icon.jsx';
-import { tasks } from '../data/tasks.js';
 import './Sidebar.css';
 
 // Utilisateur connecté (fictif) : compte auquel « Mes tâches » se réfère.
 const CURRENT_USER_ID = 'm1';
 
-// Compteur dérivé des données locales : toutes les tâches assignées
-// à l'utilisateur connecté, sans valeur codée en dur.
-const MY_TASKS_COUNT = tasks.filter((task) => task.assigneeId === CURRENT_USER_ID).length;
-
 // Navigation latérale du tableau de bord.
 // Seule la vue d'ensemble est active : les autres entrées sont des
 // éléments de navigation visuelle, sans fonctionnalité opérationnelle.
-const NAV_SECTIONS = [
-  {
-    title: 'Général',
-    items: [
-      { id: 'overview', label: "Vue d'ensemble", icon: 'dashboard', active: true },
-      { id: 'my-tasks', label: 'Mes tâches', icon: 'check-circle', count: MY_TASKS_COUNT },
-      { id: 'all-tasks', label: 'Toutes les tâches', icon: 'list' },
-    ],
-  },
-  {
-    title: 'Organisation',
-    items: [
-      { id: 'projects', label: 'Projets', icon: 'folder' },
-      { id: 'team', label: "Membres de l'équipe", icon: 'users' },
-    ],
-  },
-  {
-    title: 'Système',
-    items: [{ id: 'settings', label: 'Paramètres', icon: 'settings' }],
-  },
-];
+export default function Sidebar({ open, onClose, tasks }) {
+  // Compteur dérivé de la liste réelle (état du composant App) : tâches
+  // assignées à l'utilisateur connecté, recalculé à chaque évolution
+  // de la liste, sans valeur codée en dur.
+  const myTasksCount = tasks.filter((task) => task.assigneeId === CURRENT_USER_ID).length;
 
-export default function Sidebar({ open, onClose }) {
+  const NAV_SECTIONS = [
+    {
+      title: 'Général',
+      items: [
+        { id: 'overview', label: "Vue d'ensemble", icon: 'dashboard', active: true },
+        { id: 'my-tasks', label: 'Mes tâches', icon: 'check-circle', count: myTasksCount },
+        { id: 'all-tasks', label: 'Toutes les tâches', icon: 'list' },
+      ],
+    },
+    {
+      title: 'Organisation',
+      items: [
+        { id: 'projects', label: 'Projets', icon: 'folder' },
+        { id: 'team', label: "Membres de l'équipe", icon: 'users' },
+      ],
+    },
+    {
+      title: 'Système',
+      items: [{ id: 'settings', label: 'Paramètres', icon: 'settings' }],
+    },
+  ];
+
   return (
     <aside className={`sidebar${open ? ' sidebar--open' : ''}`} aria-label="Navigation latérale">
       <div className="sidebar__brand">

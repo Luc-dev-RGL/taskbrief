@@ -1,10 +1,10 @@
-import { tasks } from '../../data/tasks.js';
 import StatCard from './StatCard.jsx';
 import './StatsGrid.css';
 
-// Indicateurs synthétiques calculés à partir des données fictives
-// locales : total, terminées, en cours et en retard.
-export default function StatsGrid() {
+// Indicateurs synthétiques calculés à partir de la liste réelle des
+// tâches en mémoire (prop `tasks`) : total, terminées, en cours et en
+// retard. Une création met les compteurs à jour immédiatement.
+export default function StatsGrid({ tasks }) {
   const terminees = tasks.filter((task) => task.status === 'terminee').length;
   const enCours = tasks.filter((task) => task.status === 'en_cours').length;
   const enRetard = tasks.filter((task) => task.status === 'en_retard').length;
