@@ -28,6 +28,12 @@ Le serveur de développement démarre sur http://localhost:5173.
 | `npm run dev` | Serveur de développement avec rechargement à chaud |
 | `npm run build` | Build de production dans `dist/` |
 | `npm run preview` | Prévisualisation locale du build de production |
+| `npm test` | Tests Vitest en mode interactif |
+| `npm run test:run` | Exécution unique des tests Vitest |
+| `npm run test:watch` | Tests Vitest en surveillance de fichiers |
+| `npm run test:e2e` | Parcours Playwright sur Chromium |
+| `npm run test:e2e:ui` | Interface graphique Playwright |
+| `npm run verify` | Tests Vitest, build puis parcours Playwright |
 
 ## Organisation du code
 
@@ -45,6 +51,10 @@ web/
 │   │   └── tasks.js        # Données fictives locales (membres, projets, tâches)
 │   ├── services/
 │   │   └── taskStorage.js  # Persistance localStorage des tâches
+│   ├── hooks/
+│   │   └── useModalA11y.js # Focus, Échap et défilement des modales
+│   ├── test/
+│   │   └── setup.js        # Configuration de Testing Library
 │   └── components/
 │       ├── icons/Icon.jsx            # Jeu d'icônes SVG interne (aucune dépendance)
 │       ├── Sidebar.jsx / .css        # Navigation latérale (menu repliable sur mobile)
@@ -59,7 +69,11 @@ web/
 │       └── ui/
 │           ├── Badge.jsx / .css      # Pastilles de statut et de priorité
 │           └── Avatar.jsx / .css     # Avatars à initiales des membres
-└── vite.config.js          # Configuration Vite
+├── e2e/
+│   └── taskbrief.spec.js   # Parcours de bout en bout Playwright
+├── playwright.config.js    # Configuration Playwright
+├── vite.config.js          # Configuration Vite
+└── vitest.config.js        # Configuration Vitest et jsdom
 ```
 
 ## Création de tâche
@@ -193,6 +207,61 @@ est isolée dans `src/services/taskStorage.js` :
 - les membres et projets restent des référentiels statiques de
   `src/data/tasks.js`. Aucune synchronisation multi-onglets n'est
   assurée : la dernière écriture gagne.
+
+## Tests, accessibilité et CI
+
+Le module dispose de trois niveaux de vérification automatique :
+
+- **Tests unitaires et de composants (Vitest + Testing Library + jsdom)** :
+  les fichiers `*.test.js` / `*.test.jsx` vivent à côté du code testé.
+  Ils couvrent le service de persistance (lecture, validation, sauvegarde,
+  copie de secours, stockage indisponible), les utilitaires du formulaire,
+  les modales et la ligne de tâche. Lancer `npm run test:run` ; le mode
+  interactif s'obtient avec `npm test`.
+- **Tests de bout en bout (Playwright + Chromium)** : `e2e/taskbrief.spec.js`
+  vérifie le tableau de bord initial, la création, la validation, la
+  modification, la suppression, la persistance après rechargement, la
+  recherche, les filtres, le tri, le focus des modales et le menu mobile.
+  La configuration lance Vite sur `http://127.0.0.1:4173` avec un port
+  dédié et `--bypass-lock`, ce qui permet de laisser ouvert un serveur de
+  développement sur le port 5173. Installer le navigateur une fois avec
+  `npx playwright install chromium`, puis lancer `npm run test:e2e`.
+- **Build de production** : `npm run build`. `npm run verify` enchaîne les
+  tests Vitest, le build et les parcours Playwright.
+
+Les deux modales partagent `hooks/useModalA11y.js` : focus initial, piège
+à focus avec Tab et Maj + Tab, fermeture avec Échap, suspension du
+défilement de la page et restitution du focus au déclencheur. Les tests
+couvrent ces comportements.
+
+La CI GitHub Actions est définie dans `.github/workflows/web-ci.yml`.
+Elle s'exécute sur les modifications de `web/` (push sur `master` et
+pull requests) et comporte deux travaux : `Tests unitaires et build`
+(`npm ci`, `npm run test:run`, `npm run build`) puis `Parcours Playwright`
+(installation de Chromium, `npm run test:e2e`). En cas d'échec, le rapport
+Playwright et les traces sont publiés comme artefact pendant sept jours.
+Aucun linter n'est configuré dans le module à ce stade : les tests, le
+build et les parcours E2E constituent le socle de vérification.
+
+## Déploiement sur Vercel
+
+Le déploiement n'est pas automatisé depuis le dépôt : aucun fichier
+`vercel.json` ni secret n'est versionné. La procédure recommandée est :
+
+1. importer le dépôt dans Vercel et créer un projet ;
+2. définir **Root Directory** sur `web` ;
+3. choisir le framework **Vite** ;
+4. conserver la commande d'installation `npm install` (ou `npm ci`) ;
+5. définir **Build Command** sur `npm run build` et **Output Directory**
+   sur `dist` ;
+6. sélectionner Node.js 22 ;
+7. activer les aperçus de pull request proposés par l'intégration Git.
+
+L'application actuelle ne nécessite aucune variable d'environnement : les
+tâches sont stockées dans le `localStorage` du navigateur. Les éventuels
+secrets futurs (API, base de données) devront être créés dans les réglages
+Vercel, jamais dans le dépôt. GitHub Actions valide le code indépendamment
+de Vercel ; les deux systèmes peuvent être activés en parallèle.
 
 ## Conventions du module
 
