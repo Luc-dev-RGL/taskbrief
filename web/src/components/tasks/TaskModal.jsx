@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { members } from '../../data/tasks.js';
 import { STATUS_LABELS, PRIORITY_LABELS } from '../ui/Badge.jsx';
+import useModalA11y from '../../hooks/useModalA11y.js';
 import Icon from '../icons/Icon.jsx';
 import './TaskModal.css';
 
@@ -17,7 +18,7 @@ const INITIAL_FORM = {
 
 // Prochain identifiant libre (T-001, T-002…) : calculé d'après la liste
 // réelle en mémoire, sans compteur codé en dur.
-function nextTaskId(tasks) {
+export function nextTaskId(tasks) {
   const maxExisting = tasks.reduce((max, task) => {
     const match = /^T-(\d+)$/.exec(task.id);
     return match ? Math.max(max, Number(match[1])) : max;
@@ -27,7 +28,7 @@ function nextTaskId(tasks) {
 
 // Seul le titre est obligatoire ; les autres champs sont facultatifs
 // et reprennent une valeur par défaut cohérente avec le modèle.
-function validateForm(form) {
+export function validateForm(form) {
   if (!form.title.trim()) {
     return { title: 'Le titre est obligatoire.' };
   }
@@ -37,7 +38,7 @@ function validateForm(form) {
 // Valeurs du formulaire dérivées d'une tâche existante : les références
 // vides (responsable, échéance) reviennent à la représentation du
 // formulaire (chaîne vide) plutôt qu'à `null`.
-function taskToForm(task) {
+export function taskToForm(task) {
   return {
     title: task.title,
     description: task.description || '',
@@ -58,41 +59,16 @@ export default function TaskModal({ tasks, onClose, onAddTask, task, onEditTask 
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
   const titleRef = useRef(null);
+  const dialogRef = useRef(null);
   const submittedRef = useRef(false);
 
-  // Focus initial sur le champ titre, fermeture au clavier (Échap) et
-  // restitution du focus à l'élément qui a ouvert la fenêtre.
-  // La page sous la modal reste figée : le défilement du corps est
-  // suspendu tant que la fenêtre est ouverte, puis restitué au départ.
-  //
-  // Comportement de la dépendance `onClose` (Mission 04, point vérifié) :
-  // la prop est une closure créée par TasksSection à chacun de ses
-  // rendus, elle change donc d'identité quand le parent se met à jour.
-  // Aujourd'hui aucun état du parent n'évolue pendant l'ouverture — la
-  // fenêtre couvre l'interface, et la seule évolution possible (la
-  // soumission) démonte immédiatement la fenêtre dans la même vague de
-  // rendu. L'effet ne se réexécute donc jamais en cours d'utilisation :
-  // le focus est capturé puis restitué une seule fois, ce qui a été
-  // vérifié pour la création réussie, l'annulation et Échap (y compris
-  // avec le double montage de StrictMode en développement).
-  // À surveiller si un jour le parent peut se re-rendre pendant
-  // l'ouverture : le focus « précédent » serait alors capturé depuis la
-  // fenêtre elle-même ; il faudra stabiliser la référence de la prop.
-  useEffect(() => {
-    const previouslyFocused = document.activeElement;
-    const previousBodyOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    titleRef.current?.focus();
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = previousBodyOverflow;
-      previouslyFocused?.focus?.();
-    };
-  }, [onClose]);
+  // Focus initial sur le titre, maintien du focus dans la fenêtre,
+  // fermeture avec Échap et restitution du focus au déclencheur.
+  useModalA11y({
+    dialogRef,
+    initialFocusRef: titleRef,
+    onEscape: onClose,
+  });
 
   const setField = (field) => (event) => {
     const { value } = event.target;
@@ -155,16 +131,18 @@ export default function TaskModal({ tasks, onClose, onAddTask, task, onEditTask 
       <div className="task-modal__backdrop" onClick={onClose} aria-hidden="true" />
       <div
         className="task-modal__panel"
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="task-modal-title"
+        aria-describedby="task-modal-description"
       >
         <div className="task-modal__header">
           <div>
             <h2 className="task-modal__title" id="task-modal-title">
               {isEditing ? 'Modifier la tâche' : 'Nouvelle tâche'}
             </h2>
-            <p className="task-modal__subtitle">
+            <p className="task-modal__subtitle" id="task-modal-description">
               {isEditing
                 ? `Ajustez les informations de la tâche ${task.id}.`
                 : "Ajoutez une tâche au tableau de bord de l'équipe."}

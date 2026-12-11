@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { members, projects } from '../../data/tasks.js';
-import Badge, { STATUS_LABELS } from '../ui/Badge.jsx';
+import { STATUS_LABELS } from '../ui/Badge.jsx';
 import Icon from '../icons/Icon.jsx';
 import ConfirmDialog from '../ui/ConfirmDialog.jsx';
 import TaskRow from './TaskRow.jsx';
