@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { tasks as initialTasks } from './data/tasks.js';
+import { loadTasks, saveTasks } from './services/taskStorage.js';
 import Sidebar from './components/Sidebar.jsx';
 import Header from './components/Header.jsx';
 import StatsGrid from './components/dashboard/StatsGrid.jsx';
@@ -10,10 +11,20 @@ import TasksSection from './components/tasks/TasksSection.jsx';
 // La liste des tâches vit ici, au plus près de tous ses consommateurs
 // (statistiques, navigation, section tâches) : créer, modifier ou
 // supprimer une tâche met immédiatement à jour l'ensemble du tableau
-// de bord.
+// de bord. Elle est également persistée dans localStorage à chaque
+// évolution, puis restaurée au montage.
 export default function App() {
   const [navOpen, setNavOpen] = useState(false);
-  const [tasks, setTasks] = useState(initialTasks);
+  // Initialiseur paresseux : le stockage n'est lu qu'au montage. Sans
+  // données enregistrées, les 12 tâches fictives servent de premier jeu.
+  const [tasks, setTasks] = useState(() => loadTasks(initialTasks));
+
+  // Sauvegarde centralisée : toutes les évolutions passent par setTasks,
+  // donc un seul effet couvre la création, la modification et la
+  // suppression sans modifier les handlers CRUD.
+  useEffect(() => {
+    saveTasks(tasks);
+  }, [tasks]);
 
   // Création : ajoute la nouvelle tâche à la liste en mémoire.
   const handleAddTask = (task) => {

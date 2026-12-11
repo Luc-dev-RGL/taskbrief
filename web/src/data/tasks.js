@@ -1,7 +1,8 @@
 // ============================================================
 // Données fictives locales (Mission 03 — refonte visuelle).
-// Aucune API, aucune base de données, aucune persistance :
-// ces tableaux servent uniquement à illustrer l'interface.
+// Aucune API ni base de données : les membres et projets illustrent
+// l'interface, et les 12 tâches servent de premier jeu avant leur
+// persistance dans localStorage (voir services/taskStorage.js).
 // Les futures entités côté `api/` reprendront ces formes.
 // ============================================================
 

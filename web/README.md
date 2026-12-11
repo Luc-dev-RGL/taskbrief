@@ -2,9 +2,9 @@
 
 Application Web de TaskBrief, construite avec **React** et **Vite**.
 Ce module fait partie du monorepo TaskBrief (`web/`, `mobile/`, `api/`, `docs/`).
-L'interface actuelle est un **tableau de bord SaaS** alimenté par des
-données fictives locales : aucune API, aucune base de données, aucune
-persistance à ce stade.
+L'interface actuelle est un **tableau de bord SaaS** dont les tâches
+sont persistées dans le navigateur via `localStorage` : aucune API,
+aucune base de données, aucun backend.
 
 ## Prérequis
 
@@ -43,6 +43,8 @@ web/
 │   │   └── global.css      # Design system : variables et styles de base
 │   ├── data/
 │   │   └── tasks.js        # Données fictives locales (membres, projets, tâches)
+│   ├── services/
+│   │   └── taskStorage.js  # Persistance localStorage des tâches
 │   └── components/
 │       ├── icons/Icon.jsx            # Jeu d'icônes SVG interne (aucune dépendance)
 │       ├── Sidebar.jsx / .css        # Navigation latérale (menu repliable sur mobile)
@@ -77,8 +79,9 @@ tableau de bord :
 - la liste des tâches vit dans l'état du composant `App` : la nouvelle
   tâche apparaît aussitôt dans la liste et met à jour les statistiques,
   le compteur « Mes tâches », les filtres et la recherche ;
-- aucune persistance ni aucun appel réseau : les créations restent en
-  mémoire le temps de la session, sans localStorage ni backend.
+- les créations sont sauvegardées dans `localStorage` (clé
+  `taskbrief.tasks.v1`) et restaurées au rechargement, sans appel
+  réseau ni backend.
 
 ## Stabilisation de la création (lot CRUD)
 
@@ -165,6 +168,32 @@ La suppression passe par une confirmation intégrée, jamais par le
   filtrée après suppression, identifiant suivant cohérent (T-013),
   rendu sous 390 px de large, console navigateur sans erreur.
 
+## Persistance des tâches (localStorage)
+
+La source de vérité reste l'état `tasks` de `App.jsx`. La persistance
+est isolée dans `src/services/taskStorage.js` :
+
+- `loadTasks(fallbackTasks)` lit la clé `taskbrief.tasks.v1` au montage.
+  La clé absente déclenche le premier jeu de 12 tâches fictives ; une
+  liste vide sauvegardée (`[]`) est conservée telle quelle ;
+- `saveTasks(tasks)` sérialise la liste après chaque évolution, via un
+  `useEffect` dépendant de `tasks` : création, modification et
+  suppression sont couvertes sans toucher aux handlers CRUD ;
+- les données sauvegardées ne sont **jamais** fusionnées avec les
+  données fictives, afin qu'une tâche supprimée ne réapparaisse pas ;
+- les tâches relues sont validées champ par champ (identifiant unique,
+  titre, description, références éventuellement nulles, échéance vide
+  ou date calendaire réelle au format `YYYY-MM-DD`, priorité, statut).
+  Un JSON corrompu, une structure invalide ou un identifiant dupliqué
+  est copié dans `taskbrief.tasks.v1.backup`, puis les tâches fictives
+  sont restaurées ;
+- un stockage inaccessible ou une écriture impossible (quota, mode
+  privé) est signalé dans la console sans bloquer l'application, qui
+  continue de fonctionner en mémoire ;
+- les membres et projets restent des référentiels statiques de
+  `src/data/tasks.js`. Aucune synchronisation multi-onglets n'est
+  assurée : la dernière écriture gagne.
+
 ## Conventions du module
 
 - **Composants** : un composant = un fichier `.jsx` nommé en PascalCase
@@ -184,10 +213,12 @@ La suppression passe par une confirmation intégrée, jamais par le
   utilisent des pastilles à point coloré sur fond doux ; les priorités
   (Basse, Moyenne, Haute, Urgente) des teintes chaudes, l'urgence en
   aplat ; chaque ligne de tâche porte une barre latérale de priorité.
-- **Données** : `src/data/tasks.js` contient des données fictives
-  d'illustration (12 tâches, 5 membres, 3 projets). Le filtrage s'applique
-  uniquement à ces données locales — il ne repose sur aucun backend.
-  Les futures entités côté `api/` reprendront ces formes.
+- **Données** : `src/data/tasks.js` contient les référentiels statiques
+  (5 membres, 3 projets) et les 12 tâches fictives servant de premier
+  jeu. Les tâches sont ensuite persistées dans `localStorage` ; les
+  membres et projets restent en code. Le filtrage s'applique uniquement
+  aux données locales — il ne repose sur aucun backend. Les futures
+  entités côté `api/` reprendront ces formes.
 - **Langue** : l'interface et les commentaires du code sont rédigés en français.
 - **Dépendances** : toute nouvelle dépendance doit être justifiée avant
   ajout. Aucune bibliothèque d'icônes ni aucun framework CSS n'est
