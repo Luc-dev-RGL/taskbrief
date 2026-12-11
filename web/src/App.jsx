@@ -19,6 +19,15 @@ export default function App() {
     setTasks((current) => [...current, task]);
   };
 
+  // Modification : remplace la tâche par sa nouvelle version en la
+  // reconnaissant à son identifiant, qui reste stable. Statistiques,
+  // filtres et tri dérivent de cette liste et se recalculent seuls.
+  const handleEditTask = (updatedTask) => {
+    setTasks((current) =>
+      current.map((task) => (task.id === updatedTask.id ? updatedTask : task)),
+    );
+  };
+
   return (
     <div className="app">
       <Sidebar open={navOpen} onClose={() => setNavOpen(false)} tasks={tasks} />
@@ -31,7 +40,11 @@ export default function App() {
         <Header onOpenNav={() => setNavOpen(true)} />
         <main className="app__content">
           <StatsGrid tasks={tasks} />
-          <TasksSection tasks={tasks} onAddTask={handleAddTask} />
+          <TasksSection
+            tasks={tasks}
+            onAddTask={handleAddTask}
+            onEditTask={handleEditTask}
+          />
         </main>
       </div>
     </div>
