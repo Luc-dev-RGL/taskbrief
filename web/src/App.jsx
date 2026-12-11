@@ -8,8 +8,9 @@ import TasksSection from './components/tasks/TasksSection.jsx';
 // Composant racine : coquille du tableau de bord TaskBrief.
 // La navigation latérale se replie derrière un voile sur mobile.
 // La liste des tâches vit ici, au plus près de tous ses consommateurs
-// (statistiques, navigation, section tâches) : créer une tâche met
-// immédiatement à jour l'ensemble du tableau de bord.
+// (statistiques, navigation, section tâches) : créer, modifier ou
+// supprimer une tâche met immédiatement à jour l'ensemble du tableau
+// de bord.
 export default function App() {
   const [navOpen, setNavOpen] = useState(false);
   const [tasks, setTasks] = useState(initialTasks);
@@ -28,6 +29,12 @@ export default function App() {
     );
   };
 
+  // Suppression : retire la tâche de la liste en la reconnaissant à son
+  // identifiant. Statistiques, compteurs et filtres se recalculent seuls.
+  const handleDeleteTask = (task) => {
+    setTasks((current) => current.filter((item) => item.id !== task.id));
+  };
+
   return (
     <div className="app">
       <Sidebar open={navOpen} onClose={() => setNavOpen(false)} tasks={tasks} />
@@ -44,6 +51,7 @@ export default function App() {
             tasks={tasks}
             onAddTask={handleAddTask}
             onEditTask={handleEditTask}
+            onDeleteTask={handleDeleteTask}
           />
         </main>
       </div>
