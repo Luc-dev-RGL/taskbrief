@@ -26,7 +26,10 @@ function getFocusableElements(container) {
 // lorsque le parent se rend à nouveau pendant l'ouverture.
 export default function useModalA11y({ dialogRef, initialFocusRef, onEscape }) {
   const onEscapeRef = useRef(onEscape);
-  onEscapeRef.current = onEscape;
+
+  useEffect(() => {
+    onEscapeRef.current = onEscape;
+  }, [onEscape]);
 
   useEffect(() => {
     const previouslyFocused = document.activeElement;
