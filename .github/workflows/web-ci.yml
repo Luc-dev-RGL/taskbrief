@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   quality:
-    name: Tests unitaires et build
+    name: Lint, tests unitaires et build
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -41,6 +41,9 @@ jobs:
 
       - name: Installer les dépendances
         run: npm ci
+
+      - name: Vérifier le code avec ESLint
+        run: npm run lint
 
       - name: Exécuter les tests unitaires et de composants
         run: npm run test:run
