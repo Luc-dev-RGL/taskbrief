@@ -17,7 +17,7 @@ const INITIAL_FORM = {
 
 // Prochain identifiant libre (T-001, T-002…) : calculé d'après la liste
 // réelle en mémoire, sans compteur codé en dur.
-function nextTaskId(tasks) {
+export function nextTaskId(tasks) {
   const maxExisting = tasks.reduce((max, task) => {
     const match = /^T-(\d+)$/.exec(task.id);
     return match ? Math.max(max, Number(match[1])) : max;
@@ -27,7 +27,7 @@ function nextTaskId(tasks) {
 
 // Seul le titre est obligatoire ; les autres champs sont facultatifs
 // et reprennent une valeur par défaut cohérente avec le modèle.
-function validateForm(form) {
+export function validateForm(form) {
   if (!form.title.trim()) {
     return { title: 'Le titre est obligatoire.' };
   }
@@ -37,7 +37,7 @@ function validateForm(form) {
 // Valeurs du formulaire dérivées d'une tâche existante : les références
 // vides (responsable, échéance) reviennent à la représentation du
 // formulaire (chaîne vide) plutôt qu'à `null`.
-function taskToForm(task) {
+export function taskToForm(task) {
   return {
     title: task.title,
     description: task.description || '',
