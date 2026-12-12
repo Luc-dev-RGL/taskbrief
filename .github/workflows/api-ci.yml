@@ -1,0 +1,75 @@
+name: API CI
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - 'api/**'
+      - '.github/workflows/api-ci.yml'
+  pull_request:
+    paths:
+      - 'api/**'
+      - '.github/workflows/api-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint et tests API avec PostgreSQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: api
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: taskbrief_test
+          POSTGRES_USER: taskbrief_ci
+          POSTGRES_PASSWORD: taskbrief_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U taskbrief_ci -d taskbrief_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://taskbrief_ci:taskbrief_ci@127.0.0.1:5432/taskbrief_test
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Vérifier la disponibilité de PostgreSQL
+        run: |
+          node --input-type=module -e "
+          import pg from 'pg';
+          const pool = new pg.Pool({ connectionString: process.env.TEST_DATABASE_URL });
+          try {
+            await pool.query('SELECT 1');
+            console.log('PostgreSQL est disponible.');
+          } finally {
+            await pool.end();
+          }
+          "
+
+      - name: Lancer la vérification complète
+        run: npm run verify
