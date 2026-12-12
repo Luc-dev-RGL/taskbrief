@@ -100,7 +100,7 @@ Le module Web comprend actuellement :
 | dotenv | Backend | Chargement des variables d'environnement |
 | Supertest | Backend | Tests HTTP |
 | Git et GitHub | Les deux | Gestion du code source et collaboration |
-| GitHub Actions | Frontend | Intégration continue |
+| GitHub Actions | Les deux | Intégration continue |
 
 ## Structure du dépôt
 
@@ -134,7 +134,8 @@ taskbrief/
 │   └── README.md              # Documentation détaillée du module API
 └── .github/
     └── workflows/
-        └── web-ci.yml         # Vérifications automatiques du frontend
+        ├── web-ci.yml         # Vérifications automatiques du frontend
+        └── api-ci.yml         # Vérifications automatiques du backend
 ```
 
 ## Prérequis
@@ -259,18 +260,28 @@ npx playwright install chromium
 | `npm run db:setup` | Migration puis seed |
 | `npm run verify` | Lint puis tests |
 
-Les tests d'intégration PostgreSQL sont exécutés uniquement si `TEST_DATABASE_URL` pointe vers une base de test dédiée (nom terminé par `_test`) ; sinon ils sont ignorés automatiquement.
+Les tests d'intégration PostgreSQL sont exécutés uniquement si `TEST_DATABASE_URL` pointe vers une base de test dédiée (nom terminé par `_test`) ; sinon ils sont ignorés automatiquement en local. En intégration continue, le workflow backend fournit cette variable et exécute donc réellement ces tests.
 
 ## Intégration continue
 
-Le workflow GitHub Actions situé dans `.github/workflows/web-ci.yml` vérifie automatiquement **le frontend** lors des push sur `master` et des pull requests touchant `web/`.
+Deux workflows GitHub Actions indépendants vérifient automatiquement le dépôt.
 
-Il exécute deux travaux :
+### Workflow frontend
+
+`.github/workflows/web-ci.yml` s'exécute sur les push vers `master` et les pull requests qui modifient `web/**` ou le workflow lui-même. Il exécute deux travaux :
 
 1. **Lint, tests unitaires et build** ;
 2. **Parcours E2E Playwright** sur Chromium.
 
-L'API ne dispose pas encore de workflow dédié ; ses vérifications se lancent localement avec `npm run verify` depuis le dossier `api/`.
+### Workflow backend
+
+`.github/workflows/api-ci.yml` s'exécute sur les push vers `master` et les pull requests qui modifient `api/**` ou le workflow lui-même. Il peut également être lancé manuellement.
+
+Le workflow installe Node.js 22, restaure le cache npm à partir de `api/package-lock.json`, installe les dépendances avec `npm ci`, démarre un service PostgreSQL 18 temporaire avec une base dédiée `taskbrief_test`, vérifie sa disponibilité, puis exécute `npm run verify` depuis `api/`.
+
+La variable `TEST_DATABASE_URL` est configurée vers cette base éphémère : les tests d'intégration PostgreSQL sont donc réellement exécutés et ne sont pas ignorés. Aucune base de développement ou distante n'est utilisée.
+
+Les deux workflows utilisent des permissions minimales, une stratégie de concurrence qui annule les exécutions obsolètes et un délai maximal d'exécution.
 
 ## Documentation des modules
 
@@ -283,7 +294,7 @@ L'API ne dispose pas encore de workflow dédié ; ses vérifications se lancent 
 
 - prototype HTML/JavaScript conservé à la racine ;
 - frontend React : tableau de bord, CRUD complet des tâches, persistance `localStorage`, tests (unitaires, composants, E2E) et intégration continue ;
-- backend : socle Express 5 + PostgreSQL — serveur, configuration validée, migrations, seed et endpoint de santé.
+- backend : socle Express 5 + PostgreSQL — serveur, configuration validée, migrations, seed, endpoint de santé et intégration continue.
 
 Prochaines évolutions envisagées, par étapes :
 
@@ -298,7 +309,7 @@ Ces éléments sont des perspectives : seules les étapes réalisées sont décr
 
 ## État du projet
 
-**État :** frontend fonctionnel et autonome (persistance navigateur, tests automatisés, CI) ; socle backend opérationnel (santé, migrations, seed) ; les deux modules ne sont pas encore reliés.
+**État :** frontend fonctionnel et autonome (persistance navigateur, tests automatisés, CI) ; socle backend opérationnel (santé, migrations, seed, tests automatisés, CI) ; les deux modules ne sont pas encore reliés.
 
 TaskBrief est développé de manière incrémentale : chaque évolution doit être documentée, testée et validée avant de servir de fondation à la suivante.
 
