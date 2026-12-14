@@ -24,11 +24,11 @@ Le dépôt contient trois parties :
 
 | Partie | Emplacement | Rôle | État |
 |---|---|---|---|
-| Prototype historique | racine (`index.html`, `css/`, `js/`) | première maquette HTML/JavaScript | conservé comme référence, figé |
+| Prototype historique | `prototype/` | première maquette HTML/JavaScript | archivé comme référence, figé |
 | Frontend | `web/` | application React + Vite (tableau de bord) | cœur du développement courant |
 | Backend | `api/` | socle Express 5 + PostgreSQL | socle posé, routes métier à venir |
 
-Le prototype initial est conservé à la racine du dépôt. Le développement de l'application se fait dans `web/` et `api/`.
+Le prototype initial est archivé dans le dossier `prototype/` du dépôt. Le développement de l'application se fait dans `web/` et `api/`.
 
 ### Frontend (`web/`)
 
@@ -106,9 +106,13 @@ Le module Web comprend actuellement :
 
 ```text
 taskbrief/
-├── index.html                 # Prototype initial en HTML
-├── css/                       # Styles du prototype initial
-├── js/                        # JavaScript du prototype initial
+├── prototype/                   # Prototype historique archivé et figé
+│   ├── index.html               # Point d'entrée du prototype
+│   ├── css/
+│   │   └── style.css            # Styles du prototype
+│   ├── js/
+│   │   └── app.js               # JavaScript du prototype
+│   └── README.md                # Documentation du prototype archivé
 ├── web/                       # Application frontend React + Vite
 │   ├── public/
 │   ├── src/
@@ -292,7 +296,7 @@ Les deux workflows utilisent des permissions minimales, une stratégie de concur
 
 Étapes déjà réalisées :
 
-- prototype HTML/JavaScript conservé à la racine ;
+- prototype HTML/JavaScript archivé dans prototype/ ;
 - frontend React : tableau de bord, CRUD complet des tâches, persistance `localStorage`, tests (unitaires, composants, E2E) et intégration continue ;
 - backend : socle Express 5 + PostgreSQL — serveur, configuration validée, migrations, seed, endpoint de santé et intégration continue.
 
