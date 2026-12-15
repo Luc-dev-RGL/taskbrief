@@ -66,7 +66,6 @@ Le module Web comprend actuellement :
 - une liste de tâches avec recherche, filtres et tri ;
 - la création, la modification et la suppression de tâches ;
 - la validation des champs du formulaire ;
-- la mise à jour automatique des compteurs et statistiques ;
 - la persistance des tâches dans le navigateur avec `localStorage` ;
 - la restauration des données après rechargement ;
 - une interface responsive avec navigation adaptée aux petits écrans ;
@@ -100,7 +99,7 @@ Le module Web comprend actuellement :
 | dotenv | Backend | Chargement des variables d'environnement |
 | Supertest | Backend | Tests HTTP |
 | Git et GitHub | Les deux | Gestion du code source et collaboration |
-| GitHub Actions | Les deux | Intégration continue |
+| GitHub Actions | Frontend et backend | Intégration continue (workflows distincts `web-ci.yml` et `api-ci.yml`) |
 
 ## Structure du dépôt
 
@@ -135,7 +134,7 @@ taskbrief/
 └── .github/
     └── workflows/
         ├── web-ci.yml         # Vérifications automatiques du frontend
-        └── api-ci.yml         # Vérifications automatiques du backend
+        └── api-ci.yml         # Vérifications automatiques du backend (Node 22 + service PostgreSQL)
 ```
 
 ## Prérequis
@@ -260,28 +259,30 @@ npx playwright install chromium
 | `npm run db:setup` | Migration puis seed |
 | `npm run verify` | Lint puis tests |
 
-Les tests d'intégration PostgreSQL sont exécutés uniquement si `TEST_DATABASE_URL` pointe vers une base de test dédiée (nom terminé par `_test`) ; sinon ils sont ignorés automatiquement en local. En intégration continue, le workflow backend fournit cette variable et exécute donc réellement ces tests.
+Les tests d'intégration PostgreSQL sont exécutés uniquement si `TEST_DATABASE_URL` pointe vers une base de test dédiée (nom terminé par `_test`) ; sinon ils sont ignorés automatiquement. En intégration continue, le workflow `api-ci.yml` fournit automatiquement cette variable via un service PostgreSQL temporaire (voir la section suivante).
 
 ## Intégration continue
 
-Deux workflows GitHub Actions indépendants vérifient automatiquement le dépôt.
+Le projet dispose de **deux workflows GitHub Actions distincts**, déclenchés automatiquement selon le périmètre modifié :
 
-### Workflow frontend
+| Workflow | Fichier | Déclencheurs | Périmètre analysé |
+|---|---|---|---|
+| Frontend | `.github/workflows/web-ci.yml` | push sur `master`, pull requests | `web/**` et le workflow lui-même |
+| Backend | `.github/workflows/api-ci.yml` | push sur `master`, pull requests, lancement manuel | `api/**` et le workflow lui-même |
 
-`.github/workflows/web-ci.yml` s'exécute sur les push vers `master` et les pull requests qui modifient `web/**` ou le workflow lui-même. Il exécute deux travaux :
+Le workflow frontend exécute deux travaux :
 
 1. **Lint, tests unitaires et build** ;
 2. **Parcours E2E Playwright** sur Chromium.
 
-### Workflow backend
+Le workflow backend exécute, avec Node.js 22 :
 
-`.github/workflows/api-ci.yml` s'exécute sur les push vers `master` et les pull requests qui modifient `api/**` ou le workflow lui-même. Il peut également être lancé manuellement.
+1. l'installation des dépendances avec `npm ci` (cache npm sur `api/package-lock.json`) ;
+2. `npm run verify` : ESLint puis tests Vitest (tests unitaires, HTTP et intégration PostgreSQL).
 
-Le workflow installe Node.js 22, restaure le cache npm à partir de `api/package-lock.json`, installe les dépendances avec `npm ci`, démarre un service PostgreSQL 18 temporaire avec une base dédiée `taskbrief_test`, vérifie sa disponibilité, puis exécute `npm run verify` depuis `api/`.
+Pour les tests d'intégration, un service PostgreSQL temporaire (`postgres:17-alpine`) est démarré en même temps que le travail : base dédiée `taskbrief_test`, utilisateur et mot de passe fictifs réservés à la CI, contrôle de disponibilité `pg_isready` avant l'exécution des tests. La variable `TEST_DATABASE_URL` pointe vers cette base dédiée : les tests PostgreSQL sont réellement exécutés en CI et ne sont jamais ignorés. Aucune base de développement ni aucune base distante réelle n'est utilisée.
 
-La variable `TEST_DATABASE_URL` est configurée vers cette base éphémère : les tests d'intégration PostgreSQL sont donc réellement exécutés et ne sont pas ignorés. Aucune base de développement ou distante n'est utilisée.
-
-Les deux workflows utilisent des permissions minimales, une stratégie de concurrence qui annule les exécutions obsolètes et un délai maximal d'exécution.
+Les deux workflows s'exécutent avec des permissions minimales (`contents: read`), annulent les exécutions obsolètes d'une même branche (concurrence) et respectent un délai maximal d'exécution.
 
 ## Documentation des modules
 
@@ -294,7 +295,7 @@ Les deux workflows utilisent des permissions minimales, une stratégie de concur
 
 - prototype HTML/JavaScript conservé à la racine ;
 - frontend React : tableau de bord, CRUD complet des tâches, persistance `localStorage`, tests (unitaires, composants, E2E) et intégration continue ;
-- backend : socle Express 5 + PostgreSQL — serveur, configuration validée, migrations, seed, endpoint de santé et intégration continue.
+- backend : socle Express 5 + PostgreSQL — serveur, configuration validée, migrations, seed et endpoint de santé ; intégration continue dédiée (`api-ci.yml` : lint, tests unitaires, HTTP et intégration PostgreSQL sur un service PostgreSQL temporaire).
 
 Prochaines évolutions envisagées, par étapes :
 
@@ -309,7 +310,7 @@ Ces éléments sont des perspectives : seules les étapes réalisées sont décr
 
 ## État du projet
 
-**État :** frontend fonctionnel et autonome (persistance navigateur, tests automatisés, CI) ; socle backend opérationnel (santé, migrations, seed, tests automatisés, CI) ; les deux modules ne sont pas encore reliés.
+**État :** frontend fonctionnel et autonome (persistance navigateur, tests automatisés, CI) ; socle backend opérationnel (santé, migrations, seed) avec son propre workflow de CI ; les deux modules ne sont pas encore reliés.
 
 TaskBrief est développé de manière incrémentale : chaque évolution doit être documentée, testée et validée avant de servir de fondation à la suivante.
 
