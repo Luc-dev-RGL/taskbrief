@@ -175,11 +175,11 @@ Règles de représentation :
 | Paramètres de requête (optionnels) | `status` ∈ {`a_faire`, `en_cours`, `terminee`, `en_retard`} ; `priority` ∈ {`basse`, `moyenne`, `haute`, `urgente`} ; `assigneeId` (identifiant de membre) ; `projectId` (identifiant de projet) ; `sort` ∈ {`dueDate`, `priority`, `createdAt`} (défaut `dueDate`) ; `order` ∈ {`asc`, `desc`} (défaut `asc`) |
 | Comportement du tri | `dueDate asc` place les tâches sans échéance **en fin de liste** (miroir SQL : `ORDER BY due_date ASC NULLS LAST`), conformément au tri actuel du frontend (`TasksSection.compareDueDates`) |
 | Corps de requête | aucun |
-| Réponse `200` | `{\"tasks\": [ <tâche>… ], \"total\": <nombre filtré>}` |
+| Réponse `200` | `{"tasks": [ <tâche>… ], "total": <nombre filtré>}` |
 | Erreurs possibles | `400 VALIDATION_ERROR` (valeur de filtre hors référentiel, `order` invalide) ; `500 INTERNAL_ERROR` |
 | Notes | un filtre sur un `assigneeId`/`projectId` inexistant retourne `200` avec une liste vide (filtre, pas d'erreur) ; la pagination (`limit`/`offset`) est volontairement différée — voir section 9 |
 
-L'enveloppe `{\"tasks\": …, \"total\": …}` est recommandée (et non un tableau nu) pour permettre d'ajouter des métadonnées (pagination, compteurs) sans rupture de contrat ; alternative à arbitrer (section 9).
+L'enveloppe `{"tasks": …, "total": …}` est recommandée (et non un tableau nu) pour permettre d'ajouter des métadonnées (pagination, compteurs) sans rupture de contrat ; alternative à arbitrer (section 9).
 
 #### `GET /api/tasks/:id`
 
@@ -558,10 +558,10 @@ Toutes les validations sont effectuées côté API avant toute requête SQL : la
 
 ### 4.1 Tableau par champ
 
-| Champ | Obligatoire | Facultatif / défaut | Valeurs autorisées | Longueur | Chaîne vide `\"\"` | Référence inexistante |
+| Champ | Obligatoire | Facultatif / défaut | Valeurs autorisées | Longueur | Chaîne vide `""` | Référence inexistante |
 |---|---|---|---|---|---|---|
 | `title` | **Oui** (`POST`) ; si présent en `PATCH`, mêmes règles | non | chaîne de caractères, non vide après suppression des espaces d'extrémité | 1 à 120 caractères après normalisation (`VARCHAR(120)` + `CHECK (btrim(title) <> '')`) | refusée (`400`) — équivalent à un titre absent | — |
-| `description` | non | oui ; défaut `\"\"` (DB `DEFAULT ''`, `NOT NULL`) | texte libre ; `null` et `\"\"` autorisés, tous deux stockés `''` | limite API recommandée : 5 000 caractères (la DB est `TEXT` sans limite — décision à arbitrer, section 9) | autorisée (= aucune description) | — |
+| `description` | non | oui ; défaut `""` (DB `DEFAULT ''`, `NOT NULL`) | texte libre ; `null` et `""` autorisés, tous deux stockés `''` | limite API recommandée : 5 000 caractères (la DB est `TEXT` sans limite — décision à arbitrer, section 9) | autorisée (= aucune description) | — |
 | `assigneeId` | non | oui ; défaut `null` | `null`, ou identifiant existant dans `members` (`m1`…`m5` au seed) | identifiant serveur, pas de limite | normalisée en `null` (tolérance d'entrée, cf. 4.2) | `400 REFERENCE_NOT_FOUND` |
 | `projectId` | non | oui ; défaut `null` | `null`, ou identifiant existant dans `projects` (`p1`…`p3` au seed) | identifiant serveur | normalisée en `null` | `400 REFERENCE_NOT_FOUND` |
 | `dueDate` | non | oui ; défaut `null` | `null`, ou date réelle au format `AAAA-MM-JJ` (cf. 4.3) | exactement 10 caractères | normalisée en `null` | — |
@@ -570,7 +570,7 @@ Toutes les validations sont effectuées côté API avant toute requête SQL : la
 
 Règles transversales :
 
-- **Champs non reconnus** : un objet contenant une clé hors de la liste ci-dessus (ex. `\"urgent\": true`) est refusé avec `400 VALIDATION_ERROR` (détail `field: \"urgent\"`, règle `unknown_field`). Justification : ignorer silencieusement une clé mal orthographiée (`priorityy`) masquerait un bug du client ; le coût de ce refus est faible et le message est explicite. Alternative à arbitrer (section 9).
+- **Champs non reconnus** : un objet contenant une clé hors de la liste ci-dessus (ex. `"urgent": true`) est refusé avec `400 VALIDATION_ERROR` (détail `field: "urgent"`, règle `unknown_field`). Justification : ignorer silencieusement une clé mal orthographiée (`priorityy`) masquerait un bug du client ; le coût de ce refus est faible et le message est explicite. Alternative à arbitrer (section 9).
 - **Champs serveur** : `id`, `createdAt`, `updatedAt` fournis par le client sont ignorés — jamais recopiés en base. L'`id` est toujours généré par la séquence.
 - **Corps absent ou sans champ** : `POST` sans `title` → `400` ; `PATCH` sans aucun champ modifiable → `400`.
 - **Normalisation** : les chaînes `title` et `description` sont tronquées de leurs espaces d'extrémité avant validation et stockage (comportement déjà appliqué par `TaskModal.jsx`, aligné sur `btrim` côté base).
@@ -579,15 +579,15 @@ Règles transversales :
 
 Le frontend actuel produit `dueDate: ''` et `assigneeId: ''` dans son formulaire (`INITIAL_FORM`, `taskToForm`) avant de les convertir en `null`/`''` à la soumission. Pour éviter les `400` inutiles pendant l'intégration :
 
-- **En entrée**, `\"\"` pour `assigneeId`, `projectId` et `dueDate` est accepté et normalisé en `null` ;
-- **En sortie**, l'API n'émet jamais `\"\"` : uniquement des chaînes significatives ou `null`.
+- **En entrée**, `""` pour `assigneeId`, `projectId` et `dueDate` est accepté et normalisé en `null` ;
+- **En sortie**, l'API n'émet jamais `""` : uniquement des chaînes significatives ou `null`.
 
-Cette tolérance d'entrée, normalisation stricte en sortie, est la recommandation ; une variante strictement symétrique (refus de `\"\"` en entrée) est listée en section 9.
+Cette tolérance d'entrée, normalisation stricte en sortie, est la recommandation ; une variante strictement symétrique (refus de `""` en entrée) est listée en section 9.
 
 ### 4.3 Format des dates échangées avec l'API
 
-- **Format d'échange** : `AAAA-MM-JJ` (ISO 8601, partie date seule), par exemple `\"2026-12-18\"`. C'est le format déjà utilisé par le seed (`'2026-12-12'`), par le stockage local (`taskStorage.isValidDueDate`) et par l'`<input type=\"date\">` HTML de la modale.
-- **Stockage** : colonne `due_date` de type `DATE` — PostgreSQL stocke une date **sans heure ni fuseau**. Envoyer `\"2026-12-18T00:00:00Z\"` n'est donc pas admis : le contrat refuse toute composante horaire pour éviter les ambiguïtés de conversion de fuseau.
+- **Format d'échange** : `AAAA-MM-JJ` (ISO 8601, partie date seule), par exemple `"2026-12-18"`. C'est le format déjà utilisé par le seed (`'2026-12-12'`), par le stockage local (`taskStorage.isValidDueDate`) et par l'`<input type="date">` HTML de la modale.
+- **Stockage** : colonne `due_date` de type `DATE` — PostgreSQL stocke une date **sans heure ni fuseau**. Envoyer `"2026-12-18T00:00:00Z"` n'est donc pas admis : le contrat refuse toute composante horaire pour éviter les ambiguïtés de conversion de fuseau.
 - **Validation de réalité** : la date doit exister (le 31 avril ou le 29 février d'une année non bissextile sont refusés), comme le fait déjà `taskStorage.js`. Une simple expression régulière ne suffit pas ; la validation doit reconstruire la date (méthode UTC) et comparer les composantes.
 - **Sortie** : PostgreSQL renvoie la valeur `DATE` telle quelle ; l'API la sérialise en `AAAA-MM-JJ`. L'horodatage du client `pg` (objet `Date` JS) ne doit pas être utilisé pour sérialiser `due_date`, car l'interprétation de fuseau décalerait la date ; la chaîne renvoyée par PostgreSQL doit être conservée telle quelle.
 - **Comparaison temporelle** (règle du retard, section 5) : effectuée en SQL avec `CURRENT_DATE` (date du serveur de base de données). Le fuseau de référence est donc celui du serveur PostgreSQL — point à arbitrer si l'équipe veut figer un fuseau métier (ex. `Europe/Paris`).
@@ -681,7 +681,7 @@ La ligne « `en_retard` + échéance passée → `en_retard` » garantit qu'un c
 
 ### 6.1 Format JSON uniforme
 
-Le middleware `errorHandler.js` impose déjà `{\"error\": {\"code\": …, \"message\": …}}`. Le contrat **étend ce format** sans le casser : un membre optionnel `details` est ajouté pour la validation par champ.
+Le middleware `errorHandler.js` impose déjà `{"error": {"code": …, "message": …}}`. Le contrat **étend ce format** sans le casser : un membre optionnel `details` est ajouté pour la validation par champ.
 
 ```json
 {
@@ -769,27 +769,27 @@ Légende colonne « Type » : **H** = suite HTTP (pool mocké) ; **DB** = suite 
 | D1 | Tâche existante | `GET /api/tasks/T-001` | `200`, les 10 clés du format 2.3, `dueDate` en `AAAA-MM-JJ` | H |
 | D2 | Tâche inexistante | `GET /api/tasks/T-999` | `404 NOT_FOUND_TASK` | H |
 | D3 | Identifiant malformé | `GET /api/tasks/abc` puis `/X-001` | `404 NOT_FOUND_TASK` | H |
-| D4 | Sérialisation des `null` | `GET /api/tasks/T-013` (créée sans références) | `assigneeId`, `projectId`, `dueDate` présents à `null`, jamais `\"\"` ni omis | DB |
+| D4 | Sérialisation des `null` | `GET /api/tasks/T-013` (créée sans références) | `assigneeId`, `projectId`, `dueDate` présents à `null`, jamais `""` ni omis | DB |
 
 ### 7.3 Création
 
 | # | Cas | Méthode | Attendu | Type |
 |---|---|---|---|---|
-| C1 | Création minimale (`title` seul) | `POST /api/tasks` | `201`, `id = T-013` (séquence), valeurs par défaut (`moyenne`, `a_faire`, `\"\"`, `null`), en-tête `Location` | H + DB |
+| C1 | Création minimale (`title` seul) | `POST /api/tasks` | `201`, `id = T-013` (séquence), valeurs par défaut (`moyenne`, `a_faire`, `""`, `null`), en-tête `Location` | H + DB |
 | C2 | Création complète | `POST /api/tasks` | `201`, tous les champs fournis restitués | H + DB |
 | C3 | Titre avec espaces d'extrémité | `POST /api/tasks` | `201` avec titre normalisé (`btrim` cohérent) | H |
 | C4 | Titre absent | `POST /api/tasks` `{}` | `400`, détail `title/required` | H |
-| C5 | Titre blanc (`\"   \"`) | `POST /api/tasks` | `400`, détail `title/required` (miroir du `CHECK` DB) | H |
+| C5 | Titre blanc (`"   "`) | `POST /api/tasks` | `400`, détail `title/required` (miroir du `CHECK` DB) | H |
 | C6 | Titre de 121 caractères | `POST /api/tasks` | `400`, détail `title/length` | H |
 | C7 | Priorité hors référentiel (`critique`) | `POST /api/tasks` | `400`, détail `priority/enum` | H |
 | C8 | Statut hors référentiel (`bloquee`) | `POST /api/tasks` | `400`, détail `status/enum` | H |
 | C9 | Date irréelle (`2026-04-31`) | `POST /api/tasks` | `400`, détail `dueDate/date` | H |
-| C10 | Date hors format (`18/12/2026`, `\"2026-12-18T00:00:00Z\"`) | `POST /api/tasks` | `400`, détail `dueDate/date` | H |
-| C11 | `assigneeId: \"m99\"` | `POST /api/tasks` | `400 REFERENCE_NOT_FOUND`, détail `assigneeId/reference` | H + DB |
-| C12 | `projectId: \"p99\"` | `POST /api/tasks` | `400 REFERENCE_NOT_FOUND`, détail `projectId/reference` | H + DB |
-| C13 | Chaînes vides normalisées (`dueDate: \"\"`, `assigneeId: \"\"`) | `POST /api/tasks` | `201`, stockées `null` | H + DB |
+| C10 | Date hors format (`18/12/2026`, `"2026-12-18T00:00:00Z"`) | `POST /api/tasks` | `400`, détail `dueDate/date` | H |
+| C11 | `assigneeId: "m99"` | `POST /api/tasks` | `400 REFERENCE_NOT_FOUND`, détail `assigneeId/reference` | H + DB |
+| C12 | `projectId: "p99"` | `POST /api/tasks` | `400 REFERENCE_NOT_FOUND`, détail `projectId/reference` | H + DB |
+| C13 | Chaînes vides normalisées (`dueDate: ""`, `assigneeId: ""`) | `POST /api/tasks` | `201`, stockées `null` | H + DB |
 | C14 | Champ inconnu (`urgent: true`) | `POST /api/tasks` | `400`, détail `unknown_field` | H |
-| C15 | Champs serveur fournis (`id: \"T-999\"`) | `POST /api/tasks` | `201` avec l'`id` de la séquence (champ ignoré) | H + DB |
+| C15 | Champs serveur fournis (`id: "T-999"`) | `POST /api/tasks` | `201` avec l'`id` de la séquence (champ ignoré) | H + DB |
 | C16 | Corps JSON malformé | `POST /api/tasks` `send('{')` | `400 INVALID_JSON` (middleware existant) | H |
 | C17 | Corps dépassant 16 ko | `POST /api/tasks` | `413` (comportement `express.json` documenté) | H |
 | C18 | Absence d'en-tête `Content-Type: application/json` | `POST /api/tasks` | `400` (titre non reçu) — pas d'exception interne | H |
@@ -877,8 +877,8 @@ Les recommandations techniques ci-dessus sont cohérentes entre elles, mais plus
 | D3 | **Statut après repousse d'échéance d'une tâche en retard** | retour à `a_faire` | conservation du statut antérieur (nécessiterait un champ additionnel — donc une migration) |
 | D4 | **Nommage JSON** | camelCase (`assigneeId`, `dueDate`…) | snake_case aligné sur la base |
 | D5 | **Méthode de modification** | `PATCH` (partiel) | `PUT` (remplacement complet) — ou les deux, déconseillé |
-| D6 | **Enveloppe de la liste** | `{\"tasks\": [...], \"total\": n}` | tableau JSON nu |
-| D7 | **Tolérance aux chaînes vides en entrée** | `\"\"` accepté pour `assigneeId`, `projectId`, `dueDate`, normalisé en `null` | refus strict de `\"\"` (400) |
+| D6 | **Enveloppe de la liste** | `{"tasks": [...], "total": n}` | tableau JSON nu |
+| D7 | **Tolérance aux chaînes vides en entrée** | `""` accepté pour `assigneeId`, `projectId`, `dueDate`, normalisé en `null` | refus strict de `""` (400) |
 | D8 | **Champs inconnus dans le corps** | `400 VALIDATION_ERROR` | ignorance silencieuse |
 | D9 | **Limite applicative de `description`** | 5 000 caractères | aucune limite (DB `TEXT`) — en s'appuyant alors sur la limite de corps de 16 ko |
 | D10 | **Code `409`** | non implémenté en V1, réservé | introduire un cas concret (ex. verrou d'édition) |
