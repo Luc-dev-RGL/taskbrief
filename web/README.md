@@ -3,7 +3,7 @@
 Application Web de TaskBrief, construite avec **React** et **Vite**.
 Ce module fait partie du dépôt TaskBrief, qui contient également le
 socle backend (`api/` — Express 5, PostgreSQL) et le prototype HTML
-historique conservé à la racine du dépôt.
+historique archivé dans `prototype/`.
 
 L'interface actuelle est un **tableau de bord SaaS** dont les tâches
 sont persistées dans le navigateur via `localStorage`. Le frontend
