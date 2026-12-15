@@ -66,6 +66,7 @@ Le module Web comprend actuellement :
 - une liste de tâches avec recherche, filtres et tri ;
 - la création, la modification et la suppression de tâches ;
 - la validation des champs du formulaire ;
+- la mise à jour automatique des compteurs et statistiques ;
 - la persistance des tâches dans le navigateur avec `localStorage` ;
 - la restauration des données après rechargement ;
 - une interface responsive avec navigation adaptée aux petits écrans ;
@@ -278,9 +279,10 @@ Le workflow frontend exécute deux travaux :
 Le workflow backend exécute, avec Node.js 22 :
 
 1. l'installation des dépendances avec `npm ci` (cache npm sur `api/package-lock.json`) ;
-2. `npm run verify` : ESLint puis tests Vitest (tests unitaires, HTTP et intégration PostgreSQL).
+2. une vérification explicite de la disponibilité du service PostgreSQL (requête `SELECT 1`), en complément du contrôle de santé `pg_isready` du service lui-même ;
+3. `npm run verify` : ESLint puis tests Vitest (tests unitaires, HTTP et intégration PostgreSQL).
 
-Pour les tests d'intégration, un service PostgreSQL temporaire (`postgres:17-alpine`) est démarré en même temps que le travail : base dédiée `taskbrief_test`, utilisateur et mot de passe fictifs réservés à la CI, contrôle de disponibilité `pg_isready` avant l'exécution des tests. La variable `TEST_DATABASE_URL` pointe vers cette base dédiée : les tests PostgreSQL sont réellement exécutés en CI et ne sont jamais ignorés. Aucune base de développement ni aucune base distante réelle n'est utilisée.
+Pour les tests d'intégration, un service PostgreSQL temporaire (`postgres:18-alpine`) est démarré en même temps que le travail : base dédiée `taskbrief_test`, utilisateur et mot de passe fictifs réservés à la CI. La variable `TEST_DATABASE_URL` pointe vers cette base dédiée : les tests PostgreSQL sont réellement exécutés en CI et ne sont jamais ignorés. Aucune base de développement ni aucune base distante réelle n'est utilisée.
 
 Les deux workflows s'exécutent avec des permissions minimales (`contents: read`), annulent les exécutions obsolètes d'une même branche (concurrence) et respectent un délai maximal d'exécution.
 
@@ -310,7 +312,7 @@ Ces éléments sont des perspectives : seules les étapes réalisées sont décr
 
 ## État du projet
 
-**État :** frontend fonctionnel et autonome (persistance navigateur, tests automatisés, CI) ; socle backend opérationnel (santé, migrations, seed) avec son propre workflow de CI ; les deux modules ne sont pas encore reliés.
+**État :** frontend fonctionnel et autonome (persistance navigateur, tests automatisés, CI) ; socle backend opérationnel (santé, migrations, seed, tests automatisés, CI) ; les deux modules ne sont pas encore reliés.
 
 TaskBrief est développé de manière incrémentale : chaque évolution doit être documentée, testée et validée avant de servir de fondation à la suivante.
 
